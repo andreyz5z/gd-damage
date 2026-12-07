@@ -54,7 +54,7 @@ namespace Gdc.Gui
             ItemSkillMods made = new ItemSkillMods();
             if (game == null || c == null) return made;
             List<Item> worn = new List<Item>();
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             SetMods(game, worn, made);
             foreach (Item it in worn)
             {

@@ -384,23 +384,10 @@ namespace Gdc.Gui
             if (game == null || c == null) return t;
             // The resistance cap comes from `gameengine.dbr` (`playerDefenseCap`).
             BaseResistCap = (int)Math.Round(Combat.ResistCap(game));
+            t.AddDifficultyResistances(game, c.LastPlayedDifficulty);
 
             List<Item> worn = new List<Item>();
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
-            // THE SECOND WEAPON SET (`Weapons2`) DOES NOT COUNT. Found 29 August on the shield user
-            // `_222`: his sum held a mace from the SECOND set with its 80 physical, 10 aether and
-            // 16.1% conversion. It is in neither hand, and `DamageModel.OtherHand` subtracts flat
-            // damage only from `Weapons1`, so there was nothing to take it out with: it settled in
-            // the character and went into EVERY hand.
-            //
-            // The model counts hands as `Weapons1` everywhere — speed, dual wielding, which hand,
-            // the subtraction of flat damage. So the sum must take the same set or it describes a
-            // different character.
-            //
-            // CAVEAT: the save has a `UseAlternate` switch. If the game marks with it that the
-            // character stands on the SECOND set, the change belongs not only here but everywhere
-            // `Weapons1` is taken. In all our saves it is zero (checked with `--charflags`), so
-            // there is no measurement for the other case and it must not be touched.
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             // Which sets the worn gear belongs to, and how many pieces of each.
             // A set bonus is an ordinary record whose fields are lists indexed by
             // the number of pieces — the same shape as a skill indexed by level.
@@ -625,10 +612,8 @@ namespace Gdc.Gui
                     {
                         if (!string.IsNullOrEmpty(pr.Get("itemSkillAutoController")))
                         { t.SkippedProcs.Add(SkillText.Name(game, granted) ?? granted); return; }
-                        // The mark of "always up" is the energy reservation: an aura holds it while
-                        // switched on. A temporary buff (Presence of Might from a component) has
-                        // none and does not come here: with it the checked Cadence numbers of
-                        // `_Relo` drifted by 2–7%.
+                        // Presence of Might from Seal of Might is a toggled self-buff.
+                        // Its record reserves 300 energy for each active copy.
                         //
                         // …OR IT IS A TOGGLED BUFF, and those raise themselves (the same rule as
                         // for mastery skills — see the `active` map below). Frostdread Presence is
@@ -1760,6 +1745,35 @@ namespace Gdc.Gui
         // the fallback, the number that used to stand here as a constant.
         public static int BaseResistCap = 80;
 
+        static readonly string[] DifficultyNames =
+            { "common.difficulty.normal", "common.difficulty.elite", "common.difficulty.ultimate" };
+        public string PlayerDifficultyLabel { get; private set; }
+
+        void AddDifficultyResistances(GameData game, int difficulty)
+        {
+            if (difficulty >= DifficultyNames.Length) return;
+            DbRecord engine = game.Record("records/game/gameengine.dbr");
+            DbRecord adjustment = game.Record(engine == null ? null : engine.Get("playerAttributePak"));
+            if (adjustment == null) return;
+            PlayerDifficultyLabel = Lang.T("damage.totals.playerDifficulty", Lang.T(DifficultyNames[difficulty]));
+
+            // The player pack groups cells by difficulty, then party size. Use the solo cell.
+            DbRecord resistances = new DbRecord();
+            foreach (KeyValuePair<string, string> field in StatGroups.ResistFields(game))
+                CopyResistance(field.Key);
+            CopyResistance("defensiveSlowLifeLeach");
+            Add(resistances, 0, PlayerDifficultyLabel);
+
+            void CopyResistance(string field)
+            {
+                string value = adjustment.Get(field);
+                if (string.IsNullOrEmpty(value)) return;
+                string[] cells = value.Split(';');
+                if (cells.Length % DifficultyNames.Length == 0)
+                    resistances.Fields[field] = cells[difficulty * (cells.Length / DifficultyNames.Length)];
+            }
+        }
+
         public int CapFor(string resistField)
         {
             int cap = BaseResistCap;
@@ -1979,7 +1993,7 @@ namespace Gdc.Gui
     //     as shared         3711 3711 4091 2831 3534 3200   ← the game
     //     not counted       the numbers do not move at all
     //
-    // No fix was needed: a shield lies in `Weapons1`, has no zone slot, and its armour already fell
+    // No fix was needed: the active shield has no zone slot, and its armour already fell
     // into the shared part. The experiment confirmed the default and thereby made it a measurement.
     public class ArmourZones
     {

@@ -144,10 +144,10 @@ namespace Gdc.Gui
             this.game = game; this.c = c; this.totals = totals; this.Skill = skill;
             this.withTemporary = withTemporary; this.exact = exact; this.roll = roll;
             this.atCharge = atCharge;
-            weapon = c.Weapons1.Count > 0 && !string.IsNullOrEmpty(c.Weapons1[0].BaseName)
-                   ? game.Record(c.Weapons1[0].BaseName) : null;
+            weapon = c.ActiveWeapons.Count > 0 && !string.IsNullOrEmpty(c.ActiveWeapons[0].BaseName)
+                   ? game.Record(c.ActiveWeapons[0].BaseName) : null;
             if (weapon != null)
-                WeaponName = NameOf(c.Weapons1[0]);
+                WeaponName = NameOf(c.ActiveWeapons[0]);
 
             cunning = Attribute(c.Cunning, "characterDexterity");
             spirit = Attribute(c.Spirit, "characterIntelligence");
@@ -538,8 +538,8 @@ namespace Gdc.Gui
         bool HandSpeed(int hand, out double offset)
         {
             offset = 0;
-            if (hand >= c.Weapons1.Count || string.IsNullOrEmpty(c.Weapons1[hand].BaseName)) return false;
-            DbRecord rec = game.Record(c.Weapons1[hand].BaseName);
+            if (hand >= c.ActiveWeapons.Count || string.IsNullOrEmpty(c.ActiveWeapons[hand].BaseName)) return false;
+            DbRecord rec = game.Record(c.ActiveWeapons[hand].BaseName);
             if (rec == null || !IsWeapon(rec)) return false;
             offset = Own(rec, "characterBaseAttackSpeed");
             return true;
@@ -2368,8 +2368,8 @@ namespace Gdc.Gui
         // census knows both hands, the pool knows one.
         double OtherHandFlat(string field, Kind k, bool dot)
         {
-            if (c.Weapons1.Count < 2) return 0;
-            Item it = c.Weapons1[1];
+            if (c.ActiveWeapons.Count < 2) return 0;
+            Item it = c.ActiveWeapons[1];
             DbRecord rec = string.IsNullOrEmpty(it.BaseName) ? null : game.Record(it.BaseName);
             if (rec == null || !IsWeapon(rec)) return 0;
             string name = NameOf(it);
@@ -2431,8 +2431,8 @@ namespace Gdc.Gui
         // than what the calculation does.
         double OtherHandTop(Kind k)
         {
-            if (c.Weapons1.Count < 2) return 0;
-            Item it = c.Weapons1[1];
+            if (c.ActiveWeapons.Count < 2) return 0;
+            Item it = c.ActiveWeapons[1];
             DbRecord rec = string.IsNullOrEmpty(it.BaseName) ? null : game.Record(it.BaseName);
             if (rec == null || !IsWeapon(rec)) return 0;
             string name = NameOf(it);
@@ -2499,8 +2499,8 @@ namespace Gdc.Gui
 
         void OtherHand(Pool pool, int hand, int sign)
         {
-            if (hand < 0 || hand >= c.Weapons1.Count) return;
-            Item it = c.Weapons1[hand];
+            if (hand < 0 || hand >= c.ActiveWeapons.Count) return;
+            Item it = c.ActiveWeapons[hand];
             DbRecord rec = string.IsNullOrEmpty(it.BaseName) ? null : game.Record(it.BaseName);
             if (!IsHeld(rec)) return;   // a shield is held by a hand too — see IsHeld
             string name = NameOf(it);
@@ -2565,8 +2565,8 @@ namespace Gdc.Gui
         // wielding. See ByWeaponDot.
         void OtherHandDot(Pool pool, int hand, int sign, int upto)
         {
-            if (hand < 0 || hand >= c.Weapons1.Count) return;
-            Item it = c.Weapons1[hand];
+            if (hand < 0 || hand >= c.ActiveWeapons.Count) return;
+            Item it = c.ActiveWeapons[hand];
             DbRecord rec = string.IsNullOrEmpty(it.BaseName) ? null : game.Record(it.BaseName);
             if (!IsHeld(rec)) return;   // a shield is held by a hand too — see IsHeld
             string name = NameOf(it);
@@ -2667,9 +2667,9 @@ namespace Gdc.Gui
         // hand.
         bool ShieldSecond()
         {
-            if (c.Weapons1.Count < 2) return false;
-            DbRecord rec = string.IsNullOrEmpty(c.Weapons1[1].BaseName)
-                         ? null : game.Record(c.Weapons1[1].BaseName);
+            if (c.ActiveWeapons.Count < 2) return false;
+            DbRecord rec = string.IsNullOrEmpty(c.ActiveWeapons[1].BaseName)
+                         ? null : game.Record(c.ActiveWeapons[1].BaseName);
             return IsHeld(rec) && !IsWeapon(rec);
         }
 
@@ -2765,10 +2765,10 @@ namespace Gdc.Gui
             for (int i = 0; i < ClassFlags.Length; i++)
                 if (rec.GetInt(ClassFlags[i]) != 0) { any = true; break; }
             if (!any) return null;
-            for (int hand = 0; hand < c.Weapons1.Count && hand < 2; hand++)
+            for (int hand = 0; hand < c.ActiveWeapons.Count && hand < 2; hand++)
             {
-                if (string.IsNullOrEmpty(c.Weapons1[hand].BaseName)) continue;
-                DbRecord w = game.Record(c.Weapons1[hand].BaseName);
+                if (string.IsNullOrEmpty(c.ActiveWeapons[hand].BaseName)) continue;
+                DbRecord w = game.Record(c.ActiveWeapons[hand].BaseName);
                 string cls = w == null ? "" : (w.Class ?? "");
                 for (int i = 0; i < WeaponClasses.Length; i++)
                     if (string.Equals(cls, WeaponClasses[i], StringComparison.OrdinalIgnoreCase) &&
@@ -2782,9 +2782,9 @@ namespace Gdc.Gui
         // holds something that is not a weapon (a shield, an offhand).
         static DbRecord Hand(GameData game, Character c, int hand)
         {
-            if (game == null || c == null || hand >= c.Weapons1.Count) return null;
-            if (string.IsNullOrEmpty(c.Weapons1[hand].BaseName)) return null;
-            DbRecord rec = game.Record(c.Weapons1[hand].BaseName);
+            if (game == null || c == null || hand >= c.ActiveWeapons.Count) return null;
+            if (string.IsNullOrEmpty(c.ActiveWeapons[hand].BaseName)) return null;
+            DbRecord rec = game.Record(c.ActiveWeapons[hand].BaseName);
             return rec != null && IsWeapon(rec) ? rec : null;
         }
 
@@ -2818,11 +2818,11 @@ namespace Gdc.Gui
         // dualWieldOnly does not work at all without dual weapons.
         public static bool IsDualWielding(GameData game, Character c)
         {
-            if (game == null || c == null || c.Weapons1.Count < 2) return false;
+            if (game == null || c == null || c.ActiveWeapons.Count < 2) return false;
             for (int i = 0; i < 2; i++)
             {
-                DbRecord rec = string.IsNullOrEmpty(c.Weapons1[i].BaseName)
-                             ? null : game.Record(c.Weapons1[i].BaseName);
+                DbRecord rec = string.IsNullOrEmpty(c.ActiveWeapons[i].BaseName)
+                             ? null : game.Record(c.ActiveWeapons[i].BaseName);
                 if (rec == null || !IsWeapon(rec)) return false;
                 if ((rec.Class ?? "").IndexOf("2h", StringComparison.OrdinalIgnoreCase) >= 0) return false;
                 if ((rec.Class ?? "").IndexOf("Staff", StringComparison.OrdinalIgnoreCase) >= 0) return false;
@@ -2836,7 +2836,7 @@ namespace Gdc.Gui
         int OrdinalOf(Item it, string name)
         {
             List<Item> worn = new List<Item>();
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             int ordinal = 0;
             foreach (Item other in worn)
             {
@@ -3455,9 +3455,9 @@ namespace Gdc.Gui
         // character's sum.
         double PierceRatio(int hand)
         {
-            if (hand < 0 || hand >= c.Weapons1.Count) return Sum("offensivePierceRatioMin");
-            if (string.IsNullOrEmpty(c.Weapons1[hand].BaseName)) return Sum("offensivePierceRatioMin");
-            DbRecord rec = game.Record(c.Weapons1[hand].BaseName);
+            if (hand < 0 || hand >= c.ActiveWeapons.Count) return Sum("offensivePierceRatioMin");
+            if (string.IsNullOrEmpty(c.ActiveWeapons[hand].BaseName)) return Sum("offensivePierceRatioMin");
+            DbRecord rec = game.Record(c.ActiveWeapons[hand].BaseName);
             if (rec == null || !IsWeapon(rec)) return Sum("offensivePierceRatioMin");
             // The field sits on the weapon itself; no other gear gives it (checked by the
             // source breakdown: on `_Hamarina` all 100 come from the sword).
@@ -3514,7 +3514,7 @@ namespace Gdc.Gui
             if (gearConversions != null) return gearConversions;
             List<Move> made = new List<Move>();
             List<Item> worn = new List<Item>();
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             // Same order as CharacterTotals walks them, so the same instance of a
             // doubled item gets the same numbers in both places.
             Dictionary<string, int> seenNames =

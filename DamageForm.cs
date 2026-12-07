@@ -70,6 +70,8 @@ namespace Gdc.Gui
                 }
                 if (body.Count == 0) continue;
                 lines.Add(new TipLine(StatGroups.Title(game, grp.Key), TipKind.Section));
+                if (grp.Key == StatGroups.Resistances && !string.IsNullOrEmpty(totals.PlayerDifficultyLabel))
+                    lines.Add(new TipLine(totals.PlayerDifficultyLabel, TipKind.Subtle, 1));
                 lines.AddRange(body);
                 // Armor by body zone, matching the game panel: item armor is assigned
                 // to its zone, while other armor applies to all zones.
@@ -149,7 +151,6 @@ namespace Gdc.Gui
             AddNote(lines, Lang.T("damage.totals.missingConversion"));
             AddNote(lines, Lang.T("damage.totals.missingScaling"));
             AddNote(lines, Lang.T("damage.totals.missingCap"));
-            AddNote(lines, Lang.T("damage.totals.missingDifficulty"));
 
             bool anyMax = false;
             foreach (KeyValuePair<string, TotalsEntry> kv in totals.Fields)

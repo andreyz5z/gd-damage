@@ -408,7 +408,7 @@ namespace Gdc.Gui
             List<GrantedSkill> made = new List<GrantedSkill>();
             if (game == null || c == null) return made;
             List<Item> worn = new List<Item>();
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             foreach (Item it in worn)
             {
                 if (string.IsNullOrEmpty(it.BaseName)) continue;
@@ -859,7 +859,7 @@ namespace Gdc.Gui
             // the worn set; an item in the second set gives nothing until you switch to it.
             // Found on `_222` and cleaned out in every place at once: two of them had
             // already cost wrong numbers (the bonus sum and skill levels).
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             foreach (Item it in worn)
             {
                 if (string.IsNullOrEmpty(it.BaseName)) continue;

@@ -658,8 +658,8 @@ namespace Gdc.Gui
 
         static string ClassOf(GameData game, Character c, int slot)
         {
-            if (game == null || c == null || c.Weapons1 == null || c.Weapons1.Count <= slot) return null;
-            string name = c.Weapons1[slot].BaseName;
+            if (game == null || c == null || c.ActiveWeapons == null || c.ActiveWeapons.Count <= slot) return null;
+            string name = c.ActiveWeapons[slot].BaseName;
             if (string.IsNullOrEmpty(name)) return null;
             DbRecord rec = game.Record(name);
             return rec == null ? null : rec.Class;

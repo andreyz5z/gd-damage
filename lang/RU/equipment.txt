@@ -1,6 +1,8 @@
 # ПАНЕЛЬ СНАРЯЖЕНИЯ: подписи слотов (они же встают в сообщения «в слот … не надевается»).
 
 equipment.weapon1=Оружие I
+equipment.swapWeaponSet=Сменить комплект оружия
+equipment.activeWeaponSet=Активный комплект {0}
 equipment.offhand1=Щит I / II рука
 equipment.weapon2=Оружие II
 equipment.offhand2=Щит II / II рука

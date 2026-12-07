@@ -847,7 +847,7 @@ namespace Gdc.Gui
             // Found 29 August on `_222` and cleaned out of every place at once: two of them had
             // already cost errors in numbers (the bonus sum and skill levels), the rest were
             // cleaned along with them so they would not have to be hunted separately.
-                worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+                worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
                 foreach (Item it in worn)
                     if (!string.IsNullOrEmpty(it.BaseName)) ctx.WornRecords.Add(it.BaseName);
                 return ctx;
@@ -2243,7 +2243,9 @@ namespace Gdc.Gui
             if (field != null &&
                 field.StartsWith("defensive", StringComparison.Ordinal) &&
                 field.EndsWith("Chance", StringComparison.Ordinal)) return false;
-            if (field == "defensiveProtection" || field == "characterBaseAttackSpeed" ||
+            // Mythical Ironlord Demolisher shows the record's +220 armor with no draw.
+            if (field == "defensiveProtection" || field == "defensiveBonusProtection" ||
+                field == "characterBaseAttackSpeed" ||
                 field == "defensiveBlock" || field == "blockAbsorption" ||
                 field == "blockRecoveryTime" || field == "offensivePierceRatioMin" ||
                 field == "offensivePierceRatioMax") return false;
@@ -2270,6 +2272,8 @@ namespace Gdc.Gui
             // game's +302% total to come out, which the plain ±20% cannot give
             // and the scaled rule can.
             if (field == "offensiveTotalDamageModifier") return true;
+            // Mythical Demonslayer's Life-Ender: raw 6 at +40% gives 8, with bounds 7–9.
+            if (field == "offensivePercentCurrentLifeMin") return true;
             // Four fields added on 12 August: without the scale their rolled numbers are
             // IMPOSSIBLE rather than merely unlikely — they are above the ±20% ceiling.
             //     offensiveSlowPoisonDurationModifier  30 → 42   (ceiling without scale 36)

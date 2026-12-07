@@ -41,7 +41,7 @@ edit.report.impossible={0}: this field never gives the value {1}
 # The ascension bonus window
 edit.affixSet=Prefix: {0}\nSuffix: {1}
 edit.affix.title=Prefix and suffix
-edit.affix.head=Now: prefix — {0};   suffix — {1}\nOnly the ones the game puts on items of this kind are shown; a dot marks the rare (green) ones.\nThe numbers in the list are the ones ROLLED for this item: an affix is rolled, and what you see here is what you get.
+edit.affix.head=Selected: prefix — {0};   suffix — {1}\nThe list shows available affixes and their rolled values. A dot marks rare affixes.\nSwitch between Prefix and Suffix to choose both, then click {2} to apply them together.
 edit.affix.prefix=Prefix
 edit.affix.suffix=Suffix
 edit.affix.none=none

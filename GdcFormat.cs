@@ -627,6 +627,7 @@ namespace Gdc
         public uint InfoVersion;
         public byte InMainQuest, HasBeenInGame;
         public byte LastDifficulty, GreatestDifficultyCompleted;
+        public int LastPlayedDifficulty { get { return LastDifficulty & 0x03; } }
         public int Money;
         public byte GreatestSurvivalDifficultyCompleted;
         public int Tributes;
@@ -648,6 +649,12 @@ namespace Gdc
         public List<Item> Equipment = new List<Item>();   // 12 armour/jewellery slots
         public List<Item> Weapons1 = new List<Item>();    // main weapon set, 2 slots
         public List<Item> Weapons2 = new List<Item>();    // alternate weapon set, 2 slots
+        public bool AlternateWeaponsActive
+        {
+            get { return UseAlternate != 0; }
+            set { UseAlternate = value ? (byte)1 : (byte)0; }
+        }
+        public List<Item> ActiveWeapons { get { return AlternateWeaponsActive ? Weapons2 : Weapons1; } }
 
         // block 4
         public uint StashVersion;

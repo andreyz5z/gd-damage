@@ -29,6 +29,7 @@
 // and percentage bonuses.
 
 using System;
+using System.Linq;
 
 namespace Gdc.Gui
 {
@@ -111,20 +112,70 @@ namespace Gdc.Gui
             c.Energy = (float)Energy(game, c.Spirit);
         }
 
+        static readonly Which[] Attributes = { Which.Physique, Which.Cunning, Which.Spirit };
+
+        public static float SavedValue(Character c, Which what)
+        {
+            switch (what)
+            {
+                case Which.Cunning: return c.Cunning;
+                case Which.Spirit: return c.Spirit;
+                default: return c.Physique;
+            }
+        }
+
+        static void SetSavedValue(Character c, Which what, float value)
+        {
+            switch (what)
+            {
+                case Which.Cunning: c.Cunning = value; break;
+                case Which.Spirit: c.Spirit = value; break;
+                default: c.Physique = value; break;
+            }
+        }
+
+        public static int AllocatedPoints(GameData game, Character c, Which what)
+        {
+            double step = Step(game, what);
+            if (step <= 0) return 0;
+            double value = SavedValue(c, what);
+            return (int)Math.Min(int.MaxValue, Math.Max(0, Math.Floor((value - Start(game, what)) / step)));
+        }
+
+        public static bool CanChange(GameData game, Character c, Which what, int points)
+        {
+            if (game == null || c == null || (points != 1 && points != -1)) return false;
+            if (points > 0 && c.AttributePoints <= 0) return false;
+            if (points < 0 && (c.AttributePoints == int.MaxValue || AllocatedPoints(game, c, what) == 0)) return false;
+            float value = SavedValue(c, what);
+            double delta = points * Step(game, what);
+            return delta != 0 && Math.Abs((double)(float)(value + delta) - value - delta) < 0.01;
+        }
+
+        public static bool Change(GameData game, Character c, Which what, int points)
+        {
+            if (!CanChange(game, c, what, points)) return false;
+            SetSavedValue(c, what, (float)(SavedValue(c, what) + points * Step(game, what)));
+            c.AttributePoints -= points;
+            Follow(game, c);
+            return true;
+        }
+
         // Reset invested points to the base value and return the points to the pool.
         public static int ResetInvested(GameData game, Character c)
         {
             if (game == null || c == null) return 0;
-            int back = Invested(game, Which.Physique, c.Physique)
-                     + Invested(game, Which.Cunning, c.Cunning)
-                     + Invested(game, Which.Spirit, c.Spirit);
-            if (back <= 0) return 0;
-            c.Physique = (float)Start(game, Which.Physique);
-            c.Cunning = (float)Start(game, Which.Cunning);
-            c.Spirit = (float)Start(game, Which.Spirit);
-            c.AttributePoints += back;
+            long back = Attributes.Sum(what => (long)AllocatedPoints(game, c, what));
+            if (back <= 0 || back > int.MaxValue || c.AttributePoints + back > int.MaxValue) return 0;
+            foreach (Which what in Attributes)
+            {
+                // Preserve any remainder left by a save with manually edited attribute values.
+                double invested = AllocatedPoints(game, c, what) * Step(game, what);
+                SetSavedValue(c, what, (float)(SavedValue(c, what) - invested));
+            }
+            c.AttributePoints += (int)back;
             Follow(game, c);
-            return back;
+            return (int)back;
         }
     }
 }

@@ -73,18 +73,9 @@ namespace Gdc.Gui
         readonly CheckBox elite = new CheckBox();
         readonly CheckBox ultimate = new CheckBox();
 
-        // The five numbers the game works out for itself: three attributes and
-        // the health and energy that follow from them. Typing into these does not
-        // make the character stronger, it makes the save disagree with the game —
-        // so they are shown, explained, and locked until asked otherwise.
-        static readonly string[] Derived = { "physique", "cunning", "spirit", "health", "energy" };
-
-        readonly CheckBox freeEdit = new CheckBox
-        {
-            AutoSize = true,
-            Appearance = Appearance.Button,
-            Margin = new Padding(3, 8, 3, 3),
-        };
+        readonly Dictionary<string, Label> readouts = new Dictionary<string, Label>();
+        readonly Button[] spend = new Button[3];
+        readonly Button[] refund = new Button[3];
 
         readonly Button resetAttributes = new Button { AutoSize = true };
 
@@ -158,11 +149,11 @@ namespace Gdc.Gui
             AddField(left, "level", "character.level", 1, 100);
             AddField(left, "experience", "character.experience", 0, int.MaxValue);
             AddSeparator(left);
-            AddField(left, "physique", "character.physique", 0, 100000);
-            AddField(left, "cunning", "character.cunning", 0, 100000);
-            AddField(left, "spirit", "character.spirit", 0, 100000);
-            AddField(left, "health", "character.health", 0, 10000000);
-            AddField(left, "energy", "character.energy", 0, 10000000);
+            AddReadout(left, "physique", PlayerAttributes.Which.Physique);
+            AddReadout(left, "cunning", PlayerAttributes.Which.Cunning);
+            AddReadout(left, "spirit", PlayerAttributes.Which.Spirit);
+            AddReadout(left, "health");
+            AddReadout(left, "energy");
             MainForm.MenuLook(resetAttributes);
             Lang.Bind(resetAttributes, "character.resetAttributes");
             resetAttributes.Click += delegate { ResetAttributes(); };
@@ -179,7 +170,7 @@ namespace Gdc.Gui
 
             TableLayoutPanel right = NewTable();
             tables.Add(right);
-            AddField(right, "attributePoints", "character.attributePoints", 0, 100000);
+            AddField(right, "attributePoints", "character.attributePoints", 0, int.MaxValue);
             AddField(right, "skillPoints", "character.skillPoints", 0, 100000);
             AddField(right, "devotionPoints", "character.devotionPoints", 0, 100);
             AddField(right, "totalDevotion", "character.totalDevotion", 0, 100);
@@ -199,7 +190,6 @@ namespace Gdc.Gui
             Lang.Bind(normal, "character.difficulty.normal");
             Lang.Bind(elite, "character.difficulty.elite");
             Lang.Bind(ultimate, "character.difficulty.ultimate");
-            Lang.Bind(freeEdit, "character.freeEdit");
             elite.AutoSize = true;
             ultimate.AutoSize = true;
             flow.Controls.Add(normal);
@@ -226,27 +216,11 @@ namespace Gdc.Gui
             columns.Controls.Add(left);
             columns.Controls.Add(right);
 
-            freeEdit.CheckedChanged += delegate
-            {
-                if (freeEdit.Checked && character != null &&
-                    MessageBox.Show(Lang.T("character.freeEdit.warning"), Lang.T("character.freeEdit"),
-                                    MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
-                { freeEdit.Checked = false; return; }
-                ApplyLock();
-            };
-
-            // The import button sits UNDER the free-edit one, which is why the row
-            // runs downwards: they are both "do something to the whole character"
-            // and belong together, but the import is the heavier of the two.
-            // `WrapContents` off: a bottom-docked flow that may wrap turns the second
-            // row into a second COLUMN as soon as the height is tight, and the import
-            // button ended up beside the checkbox instead of under it.
             FlowLayoutPanel bottom = new FlowLayoutPanel
             {
                 Dock = DockStyle.Bottom, AutoSize = true,
                 FlowDirection = FlowDirection.TopDown, WrapContents = false,
             };
-            bottom.Controls.Add(freeEdit);
             MainForm.MenuLook(importButton);
             Lang.Bind(importButton, "import.button");
             importButton.Click += delegate { Import(); };
@@ -269,6 +243,18 @@ namespace Gdc.Gui
 
             CommitTyped();
             if (PlayerAttributes.ResetInvested(game, character) == 0) return;
+            RefreshAttributesAfterEdit();
+        }
+
+        void ChangeAttribute(PlayerAttributes.Which what, int points)
+        {
+            CommitTyped();
+            if (PlayerAttributes.Change(game, character, what, points))
+                RefreshAttributesAfterEdit();
+        }
+
+        void RefreshAttributesAfterEdit()
+        {
             loading = true;
             try { ShowAttributes(character); }
             finally { loading = false; }
@@ -290,21 +276,6 @@ namespace Gdc.Gui
             }
             EventHandler h = Imported;
             if (h != null) h(this, EventArgs.Empty);
-        }
-
-        // The derived five follow the lock; everything else follows whether a
-        // save is open at all.
-        void ApplyLock()
-        {
-            bool open = character != null;
-            foreach (KeyValuePair<string, NumericUpDown> kv in fields)
-                kv.Value.Enabled = open && (freeEdit.Checked || Array.IndexOf(Derived, kv.Key) < 0);
-            foreach (string key in Derived)
-            {
-                Label c;
-                if (captions.TryGetValue(key, out c))
-                    c.ForeColor = freeEdit.Checked ? SystemColors.ControlText : Color.DimGray;
-            }
         }
 
         static TableLayoutPanel NewTable()
@@ -424,14 +395,51 @@ namespace Gdc.Gui
             table.Controls.Add(new Label { Text = "", Height = 6, AutoSize = false, Width = 10 });
         }
 
-        // `caption` is a key in `lang/<CODE>/character.txt`.
-        void AddField(TableLayoutPanel table, string key, string caption, decimal min, decimal max)
+        void AddCaption(TableLayoutPanel table, string key, string caption)
         {
             Label label = new Label { AutoSize = true, Margin = new Padding(3, 5, 3, 2) };
             Lang.Bind(label, caption);
             captions[key] = label;
             table.Controls.Add(label);
             firstColumn.Add(label);
+        }
+
+        void AddReadout(TableLayoutPanel table, string key, PlayerAttributes.Which? attribute = null)
+        {
+            AddCaption(table, key, "character." + key);
+            Label value = new Label
+            {
+                AutoSize = false, Size = new Size(68, 23), TextAlign = ContentAlignment.MiddleRight,
+                Margin = new Padding(0, 0, 4, 0)
+            };
+            readouts[key] = value;
+            if (!attribute.HasValue)
+            {
+                table.Controls.Add(value);
+                return;
+            }
+
+            var what = attribute.Value;
+            FlowLayoutPanel row = new FlowLayoutPanel
+                { AutoSize = true, WrapContents = false, Margin = Padding.Empty };
+            row.Controls.Add(value);
+            refund[(int)what] = AddPointButton("−", -1);
+            spend[(int)what] = AddPointButton("+", 1);
+            table.Controls.Add(row);
+
+            Button AddPointButton(string glyph, int points)
+            {
+                Button button = new Button { Text = glyph, Size = new Size(26, 23), Margin = new Padding(1, 0, 1, 0) };
+                button.Click += delegate { ChangeAttribute(what, points); };
+                row.Controls.Add(button);
+                return button;
+            }
+        }
+
+        // `caption` is a key in `lang/<CODE>/character.txt`.
+        void AddField(TableLayoutPanel table, string key, string caption, decimal min, decimal max)
+        {
+            AddCaption(table, key, caption);
             NumericUpDown box = new NumericUpDown
             {
                 Minimum = min,
@@ -553,14 +561,22 @@ namespace Gdc.Gui
         {
             elite.Enabled = on;
             ultimate.Enabled = on;
-            freeEdit.Enabled = on;
+            foreach (NumericUpDown field in fields.Values) field.Enabled = on;
             UpdateGameActions();
-            ApplyLock();
         }
 
         void UpdateGameActions()
         {
-            importButton.Enabled = resetAttributes.Enabled = character != null && game != null;
+            importButton.Enabled = character != null && game != null;
+            bool canReset = false;
+            for (int i = 0; i < spend.Length; i++)
+            {
+                var what = (PlayerAttributes.Which)i;
+                spend[i].Enabled = PlayerAttributes.CanChange(game, character, what, 1);
+                refund[i].Enabled = PlayerAttributes.CanChange(game, character, what, -1);
+                canReset |= refund[i].Enabled;
+            }
+            resetAttributes.Enabled = canReset;
         }
 
         // What an attribute is and what it buys, in the game's own terms. Every
@@ -574,9 +590,9 @@ namespace Gdc.Gui
         void Explain()
         {
             if (character == null) return;
-            double strUnit = Combat.PlayerLevels(game, "strengthIncrement", 8);
-            double dexUnit = Combat.PlayerLevels(game, "dexterityIncrement", 8);
-            double intUnit = Combat.PlayerLevels(game, "intelligenceIncrement", 8);
+            double strUnit = PlayerAttributes.Step(game, PlayerAttributes.Which.Physique);
+            double dexUnit = PlayerAttributes.Step(game, PlayerAttributes.Which.Cunning);
+            double intUnit = PlayerAttributes.Step(game, PlayerAttributes.Which.Spirit);
             double physLife = Combat.PlayerLevels(game, "lifeIncrement", 20) / strUnit;
             double cunLife = Combat.PlayerLevels(game, "lifeIncrementDexterity", 8) / dexUnit;
             double spiLife = Combat.PlayerLevels(game, "lifeIncrementIntelligence", 12) / intUnit;
@@ -600,11 +616,10 @@ namespace Gdc.Gui
                               new KeyValuePair<string, double>(Lang.T("character.divided.bleed"),
                                                                Combat.AttributeDivisor(game, false, true)) },
                       Combat.PcAttribute(game, "characterDexterity"), dexUnit);
-             // The save also keeps two values beside the attributes. Their meaning
-             // is unresolved; the tooltip reports them without inventing a formula.
-            string kept = Lang.T("character.keptInSave");
-            tip.SetToolTip(fields["health"], kept);
-            tip.SetToolTip(fields["energy"], kept);
+            // These are the derived values stored in the save before gear and skills.
+            string kept = Lang.T("character.tip.derivedSave");
+            tip.SetToolTip(readouts["health"], kept);
+            tip.SetToolTip(readouts["energy"], kept);
             if (captions.ContainsKey("health")) tip.SetToolTip(captions["health"], kept);
             if (captions.ContainsKey("energy")) tip.SetToolTip(captions["energy"], kept);
 
@@ -624,12 +639,20 @@ namespace Gdc.Gui
 
         static readonly string[] FlatField = { "characterStrength", "characterDexterity", "characterIntelligence" };
 
+        internal static float DisplayedAttribute(double own, double flat, double percent)
+        {
+            float total = (float)own + (float)flat;
+            float multiplier = 1f + (float)percent / 100f;
+            return MathF.Truncate(total * multiplier);
+        }
+
         void Attribute(int which, string key, string title, string what,
                        string[] perPoint, double[] rate,
                        KeyValuePair<string, double>[] divided,
                        double baseValue, double unit)
         {
-            double own = which == 0 ? character.Physique : which == 1 ? character.Cunning : character.Spirit;
+            var whatAttribute = (PlayerAttributes.Which)which;
+            double own = PlayerAttributes.SavedValue(character, whatAttribute);
             double flat = 0, percent = 0;
             if (bonuses != null)
             {
@@ -637,21 +660,16 @@ namespace Gdc.Gui
                 if (bonuses.Fields.TryGetValue(FlatField[which], out e)) flat = e.Value;
                 if (bonuses.Fields.TryGetValue(FlatField[which] + "Modifier", out e)) percent = e.Value;
             }
-            // Exactly the game's arithmetic: flat first, then the percentage over
-            // the sum, and the fraction is dropped.
-            double now = Math.Floor((own + flat) * (1 + percent / 100));
-            // One attribute point is eight units and the base value is fifty;
-            // both values come from `playerlevels.dbr` and `malepc01.dbr`.
-            int spent = (int)Math.Round((own - baseValue) / (unit > 0 ? unit : 8));
+            double now = DisplayedAttribute(own, flat, percent);
+            int spent = PlayerAttributes.AllocatedPoints(game, character, whatAttribute);
+            readouts[key].Text = N(now);
 
             System.Text.StringBuilder s = new System.Text.StringBuilder();
             s.AppendLine(Lang.T("character.tip.now", title, N(now)));
-            s.AppendLine("  " + Lang.T("character.tip.own", N(own), spent));
-            if (flat != 0 || percent != 0)
-                s.AppendLine("  " + Lang.T("character.tip.fromGear",
-                                           (flat != 0 ? "+" + N(flat) : "") +
-                                           (flat != 0 && percent != 0 ? ", " : "") +
-                                           (percent != 0 ? "+" + N(percent) + "%" : "")));
+            s.AppendLine("  " + Lang.T("character.tip.allocation", N(baseValue), N(spent * unit), spent));
+            if (own != baseValue + spent * unit)
+                s.AppendLine("  " + Lang.T("character.tip.own", N(own), spent));
+            s.AppendLine("  " + Lang.T("character.tip.fromGear", N(now - DisplayedAttribute(own, 0, 0))));
             s.AppendLine();
             s.AppendLine(Lang.T("character.tip.gives", N(baseValue)));
             for (int i = 0; i < perPoint.Length; i++)
@@ -668,7 +686,11 @@ namespace Gdc.Gui
             s.Append(what);
 
             string text = s.ToString();
-            tip.SetToolTip(fields[key], text);
+            tip.SetToolTip(readouts[key], text);
+            spend[which].AccessibleName = Lang.T("character.spendAttribute", title, N(unit));
+            refund[which].AccessibleName = Lang.T("character.refundAttribute", title, N(unit));
+            tip.SetToolTip(spend[which], spend[which].AccessibleName);
+            tip.SetToolTip(refund[which], refund[which].AccessibleName);
             Label c;
             if (captions.TryGetValue(key, out c)) tip.SetToolTip(c, text);
         }
@@ -683,6 +705,7 @@ namespace Gdc.Gui
         public void Show(Character c, string fileName, string className, string bagsSummary)
         {
             character = c;
+            bonuses = null;
             loading = true;
             try
             {
@@ -714,12 +737,11 @@ namespace Gdc.Gui
 
         void ShowAttributes(Character c)
         {
-            Set("physique", (decimal)c.Physique);
-            Set("cunning", (decimal)c.Cunning);
-            Set("spirit", (decimal)c.Spirit);
-            Set("health", (decimal)c.Health);
-            Set("energy", (decimal)c.Energy);
+            readouts["health"].Text = N(c.Health);
+            readouts["energy"].Text = N(c.Energy);
             Set("attributePoints", c.AttributePoints);
+            UpdateGameActions();
+            Explain();
         }
 
         void Set(string key, decimal value)
@@ -737,7 +759,12 @@ namespace Gdc.Gui
         { NumericUpDown box; if (fields.TryGetValue(key, out box)) box.Text = text; }
 
         public decimal FieldValue(string key)
-        { NumericUpDown box; return fields.TryGetValue(key, out box) ? box.Value : 0; }
+        {
+            if (fields.TryGetValue(key, out NumericUpDown box)) return box.Value;
+            return readouts.TryGetValue(key, out Label label) &&
+                   decimal.TryParse(label.Text, System.Globalization.NumberStyles.Number,
+                       System.Globalization.CultureInfo.InvariantCulture, out decimal value) ? value : 0;
+        }
 
         void Apply(string key, decimal value)
         {
@@ -746,12 +773,10 @@ namespace Gdc.Gui
             {
                 case "level": character.Level = (int)value; break;
                 case "experience": character.Experience = (int)value; break;
-                case "physique": character.Physique = (float)value; break;
-                case "cunning": character.Cunning = (float)value; break;
-                case "spirit": character.Spirit = (float)value; break;
-                case "health": character.Health = (float)value; break;
-                case "energy": character.Energy = (float)value; break;
-                case "attributePoints": character.AttributePoints = (int)value; break;
+                case "attributePoints":
+                    character.AttributePoints = (int)value;
+                    UpdateGameActions();
+                    break;
                 case "skillPoints": character.SkillPoints = (int)value; break;
                 case "devotionPoints": character.DevotionPoints = (int)value; break;
                 case "totalDevotion": character.TotalDevotion = (int)value; break;

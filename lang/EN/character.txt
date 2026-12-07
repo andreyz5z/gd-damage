@@ -22,15 +22,16 @@ character.difficulty.elite=Elite
 character.difficulty.ultimate=Ultimate
 
 # Editing the numbers the game works out by itself
-character.freeEdit=Edit attributes freely
-character.resetAttributes=Reset attributes to base
-character.resetAttributes.warning=Physique, Cunning, and Spirit will return to their base values. All invested attribute points will be returned to the unspent pool. Continue?
-character.freeEdit.warning=The game works these five numbers out by itself from spent points, worn items and skills — the equations are understood and match the game to the point.\n\nIf you write your own values here, the save will start to disagree with what the game shows on screen: it will recompute health and energy by its own rules and keep your attributes.\n\nAllow editing anyway?
-character.keptInSave=Kept in the save separately from what the game shows on screen.\nThe final health and energy are worked out by the game itself — from spent points, attributes, items and skills — and they do not match this number.\nWhat exactly is kept here we have not worked out yet, which is why editing is closed.
+character.resetAttributes=Refund invested points
+character.resetAttributes.warning=Return the invested attribute points to the available pool? Bonuses from equipment and skills still apply.
+character.tip.derivedSave=Stored in the save as the base value plus gains from invested attribute points. The game applies equipment and skill bonuses to its character sheet.
 
 # Attribute tooltip
 character.tip.now={0}: now {1}
 character.tip.own=in the save {0}, points spent {1}
+character.tip.allocation=base {0} + {1} from {2} invested points
+character.spendAttribute=Spend one point on {0} (+{1})
+character.refundAttribute=Refund one point from {0} (−{1})
 character.tip.fromGear=from items and skills: {0}
 character.tip.gives=Gives (counted on top of the base {0}):
 character.tip.percents=And the percentages — the base {0} counts here as well:

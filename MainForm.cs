@@ -132,7 +132,7 @@ namespace Gdc.Gui
             trash.IdleText = Lang.T("main.trash.idle");
             trash.ArmedText = Lang.T("main.trash.armed");
             trash.Invalidate();
-            equipment.Invalidate();      // Slot labels are rendered by the control.
+            UpdateWeaponSetControl();
             // Inventory, stash, and status text are rebuilt by `ShowCharacter`.
             if (character == null) stashNote.Text = Lang.T("main.stash.title");
         }
@@ -186,6 +186,7 @@ namespace Gdc.Gui
             equipment.Dock = DockStyle.Left;
             equipment.ItemHovered += delegate (object s, ItemHoverEventArgs e) { ShowTip(e); };
             equipment.SlotClicked += delegate (object s, EquipmentClickEventArgs e) { EquipmentClicked(e); };
+            equipment.WeaponSwapClicked += delegate { SwapWeaponSet(); };
             equipment.CanAccept = SlotWouldAccept;
             Panel equipmentHost = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(24, 22, 20), AutoScroll = true };
             equipmentHost.Controls.Add(equipment);
@@ -274,7 +275,7 @@ namespace Gdc.Gui
         // hard-coded, and the character fields take what is left.
         const int CatalogWidth = 320;
         static int StashWidth { get { return 10 * GameData.CellPixels + 46; } }
-        static int EquipmentWidth { get { return EquipmentPanel.Columns * EquipmentPanel.BlockWidth + 14; } }
+        static int EquipmentWidth { get { return EquipmentPanel.PanelWidth + 6; } }
 
         public void ApplySplitters()
         {
@@ -283,7 +284,7 @@ namespace Gdc.Gui
 
             SetSplit(outerSplit, CatalogWidth);
             SetSplit(stashSplit, Math.Max(200, stashSplit.Width - StashWidth));
-            SetSplit(mainSplit, EquipmentPanel.Rows * EquipmentPanel.BlockHeight + 14);
+            SetSplit(mainSplit, EquipmentPanel.PanelHeight + 6);
             SetSplit(topSplit, forCharacter);
         }
 
@@ -327,6 +328,7 @@ namespace Gdc.Gui
 
         void OpenGameData()
         {
+            equipment.SetGame(null);
             if (game != null) { game.Dispose(); game = null; }
             // Views built against the previous game data must not be reused.
             catalogViews.Clear();
@@ -340,6 +342,7 @@ namespace Gdc.Gui
                 }
                 Cursor = Cursors.WaitCursor;
                 game = new GameData(settings.GamePath, settings.Language ?? Settings.DefaultLanguage);
+                equipment.SetGame(game);
                 statusLabel.Text = Lang.T("main.status.gameBase", settings.GamePath, settings.Language ?? Settings.DefaultLanguage);
                 OpenCatalog(false);
             }
@@ -583,6 +586,7 @@ namespace Gdc.Gui
 
         void BuildEquipment()
         {
+            UpdateWeaponSetControl();
             equipment.SetCharacter(delegate (string group, int index)
             {
                 List<Item> source =
@@ -591,6 +595,27 @@ namespace Gdc.Gui
                 if (index < 0 || index >= source.Count) return null;
                 return MakeView(source[index]);
             });
+        }
+
+        bool CanSwapWeaponSet
+        {
+            get { return character != null && character.InventoryHasData != 0 && character.SafeToRewrite && heldView == null; }
+        }
+
+        void UpdateWeaponSetControl()
+        {
+            string group = character == null || character.InventoryHasData == 0
+                ? null : character.AlternateWeaponsActive ? "weapon2" : "weapon1";
+            equipment.SetActiveWeaponSet(group, CanSwapWeaponSet);
+        }
+
+        void SwapWeaponSet()
+        {
+            if (!CanSwapWeaponSet) return;
+            tooltip.Hide();
+            character.AlternateWeaponsActive = !character.AlternateWeaponsActive;
+            ReloadViews();
+            saver.RequestSave();
         }
 
         void BuildTabs()
@@ -854,6 +879,7 @@ namespace Gdc.Gui
             bags.SetHeld(view);
             stash.SetHeld(view);
             equipment.Held = view;
+            UpdateWeaponSetControl();
             trash.Armed = view != null;
             // Highlight valid targets for a held component. Ordinary items have no
             // insertion targets and should not dim the inventory.
@@ -1371,6 +1397,7 @@ namespace Gdc.Gui
             bags.SetHeld(null); bags.SetFits(null); bags.InvalidateAll();
             stash.SetHeld(null); stash.SetFits(null); stash.InvalidateAll();
             equipment.Held = null;
+            UpdateWeaponSetControl();
             trash.Armed = false;
         }
 

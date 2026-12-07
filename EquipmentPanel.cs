@@ -16,12 +16,12 @@ namespace Gdc.Gui
         // when displayed so language changes appear on the next repaint.
         public string LabelKey;
         public string Label { get { return Lang.T(LabelKey); } }
-        public int Column, Row;
         public ItemView Item;
-        public Rectangle Bounds;     // filled in while laying out
+        public Rectangle Bounds;
         public string Group;         // "", "weapon1", "weapon2"
         public int Index;            // index inside its list in the save
         public string[] Accepts;     // record classes this slot takes
+        public Image FrameImage;
         public bool IsWeapon { get { return Group != ""; } }
 
         public bool Takes(string itemClass)
@@ -72,16 +72,20 @@ namespace Gdc.Gui
 
     public class EquipmentPanel : Control
     {
-        public const int BlockWidth = 70;
-        public const int BlockHeight = 104;
-        public const int Columns = 5;
-        public const int Rows = 4;
+        public const int PanelWidth = 358;
+        public const int PanelHeight = 424;
 
         readonly List<EquipmentSlot> slots = new List<EquipmentSlot>();
+        readonly Button weaponSwap = new Button();
+        readonly ToolTip weaponSwapTip = new ToolTip();
+        static readonly Rectangle CharacterBackdrop = new Rectangle(94, 122, 172, 245);
+        Image swapUp, swapOver, swapDown, characterBackdrop;
+        string activeWeaponGroup;
         EquipmentSlot hovered;
 
         public event EventHandler<ItemHoverEventArgs> ItemHovered;
         public event EventHandler<EquipmentClickEventArgs> SlotClicked;
+        public event EventHandler WeaponSwapClicked;
 
         // The item in hand, and the owner's rule for whether a given slot would
         // take it. The panel only draws the answer; the rules live in MainForm,
@@ -101,45 +105,97 @@ namespace Gdc.Gui
         {
             DoubleBuffered = true;
             BackColor = Color.FromArgb(24, 22, 20);
-            Size = new Size(Columns * BlockWidth + 8, Rows * BlockHeight + 8);
+            Size = new Size(PanelWidth, PanelHeight);
             BuildSlots();
+            weaponSwap.SetBounds(100, 16, 36, 36);
+            weaponSwap.FlatStyle = FlatStyle.Flat;
+            weaponSwap.FlatAppearance.BorderColor = Color.FromArgb(104, 87, 60);
+            weaponSwap.ForeColor = Color.Wheat;
+            weaponSwap.Text = "⇄";
+            weaponSwap.Enabled = false;
+            weaponSwap.Click += delegate { WeaponSwapClicked?.Invoke(this, EventArgs.Empty); };
+            weaponSwap.MouseEnter += delegate { weaponSwap.Image = swapOver ?? swapUp; };
+            weaponSwap.MouseLeave += delegate { weaponSwap.Image = swapUp; };
+            weaponSwap.MouseDown += delegate { weaponSwap.Image = swapDown ?? swapOver ?? swapUp; };
+            weaponSwap.MouseUp += delegate { weaponSwap.Image = swapOver ?? swapUp; };
+            Controls.Add(weaponSwap);
+            Disposed += delegate { weaponSwapTip.Dispose(); };
+            SetActiveWeaponSet(null, false);
+        }
+
+        public void SetGame(GameData game)
+        {
+            const string root = "ui/character/character_";
+            characterBackdrop = game?.SkillIcon(root + "characterviewbackground.tex");
+            foreach (EquipmentSlot slot in slots)
+            {
+                string kind;
+                if (slot.IsWeapon)
+                    kind = slot.Index == 0 ? "handright" : "handleft";
+                else
+                {
+                    kind = slot.LabelKey.Substring("equipment.".Length);
+                    if (kind.StartsWith("ring", StringComparison.Ordinal)) kind = "fingers";
+                }
+                slot.FrameImage = game?.SkillIcon(root + "equipslot" + kind + ".tex");
+            }
+            swapUp = game?.SkillIcon(root + "buttonweaponswapup.tex");
+            swapOver = game?.SkillIcon(root + "buttonweaponswapover.tex");
+            swapDown = game?.SkillIcon(root + "buttonweaponswapdown.tex");
+            weaponSwap.Image = swapUp;
+            weaponSwap.Text = swapUp == null ? "⇄" : "";
+            Invalidate();
+        }
+
+        public void SetActiveWeaponSet(string group, bool canSwap)
+        {
+            activeWeaponGroup = group;
+            hovered = null;
+            weaponSwap.Enabled = canSwap;
+            string label = Lang.T("equipment.swapWeaponSet");
+            if (group != null)
+                label += " · " + Lang.T("equipment.activeWeaponSet", group == "weapon2" ? "II" : "I");
+            weaponSwap.AccessibleName = label;
+            weaponSwapTip.SetToolTip(weaponSwap, label);
+            Invalidate();
         }
 
         void BuildSlots()
         {
-            // Column/row positions chosen to read like the in-game paper doll:
-            // weapon sets on the outside, armour down the middle.
+            // Both weapon sets share the same two positions. Only the active pair is
+            // drawn and accepts input. Keep jewelry near the central helmet.
             // Two weapon presets the character swaps between in game. The main
             // hand takes anything one- or two-handed; the off hand takes shields,
             // focus items and a second one-handed weapon for dual wielding.
             string[] mainHand = EquipRules.Join(EquipRules.OneHanded, EquipRules.TwoHanded);
             string[] offHand = EquipRules.Join(EquipRules.OffHand, EquipRules.OneHanded);
 
-            Add("equipment.weapon1", 0, 0, "weapon1", 0, mainHand);
-            Add("equipment.offhand1", 0, 1, "weapon1", 1, offHand);
-            Add("equipment.weapon2", 4, 0, "weapon2", 0, mainHand);
-            Add("equipment.offhand2", 4, 1, "weapon2", 1, offHand);
+            Add("equipment.weapon1", 10, 12, 74, 143, "weapon1", 0, mainHand);
+            Add("equipment.offhand1", 274, 12, 74, 143, "weapon1", 1, offHand);
+            Add("equipment.weapon2", 10, 12, 74, 143, "weapon2", 0, mainHand);
+            Add("equipment.offhand2", 274, 12, 74, 143, "weapon2", 1, offHand);
 
-            Add("equipment.head", 1, 0, "", 0, new[] { "ArmorProtective_Head" });
-            Add("equipment.neck", 2, 0, "", 1, new[] { "ArmorJewelry_Amulet" });
-            Add("equipment.medal", 3, 0, "", 10, new[] { "ArmorJewelry_Medal" });
-            Add("equipment.shoulders", 1, 1, "", 9, new[] { "ArmorProtective_Shoulders" });
-            Add("equipment.chest", 2, 1, "", 2, new[] { "ArmorProtective_Chest" });
-            Add("equipment.hands", 3, 1, "", 5, new[] { "ArmorProtective_Hands" });
-            Add("equipment.waist", 1, 2, "", 8, new[] { "ArmorProtective_Waist" });
-            Add("equipment.legs", 2, 2, "", 3, new[] { "ArmorProtective_Legs" });
-            Add("equipment.ring1", 3, 2, "", 6, new[] { "ArmorJewelry_Ring" });
-            Add("equipment.feet", 1, 3, "", 4, new[] { "ArmorProtective_Feet" });
-            Add("equipment.relic", 2, 3, "", 11, new[] { "ItemArtifact" });
-            Add("equipment.ring2", 3, 3, "", 7, new[] { "ArmorJewelry_Ring" });
+            Add("equipment.head", 145, 12, 68, 78, "", 0, "ArmorProtective_Head");
+            Add("equipment.neck", 220, 12, 46, 50, "", 1, "ArmorJewelry_Amulet");
+            Add("equipment.ring1", 94, 66, 46, 50, "", 6, "ArmorJewelry_Ring");
+            Add("equipment.ring2", 220, 66, 46, 50, "", 7, "ArmorJewelry_Ring");
+
+            Add("equipment.chest", 10, 162, 74, 113, "", 2, "ArmorProtective_Chest");
+            Add("equipment.legs", 10, 282, 74, 113, "", 3, "ArmorProtective_Legs");
+            Add("equipment.shoulders", 274, 162, 74, 81, "", 9, "ArmorProtective_Shoulders");
+            Add("equipment.hands", 274, 249, 74, 81, "", 5, "ArmorProtective_Hands");
+            Add("equipment.feet", 274, 336, 74, 81, "", 4, "ArmorProtective_Feet");
+            Add("equipment.relic", 94, 374, 46, 44, "", 11, "ItemArtifact");
+            Add("equipment.waist", 145, 374, 68, 44, "", 8, "ArmorProtective_Waist");
+            Add("equipment.medal", 220, 374, 46, 44, "", 10, "ArmorJewelry_Medal");
         }
 
-        void Add(string labelKey, int column, int row, string group, int index, string[] accepts)
+        void Add(string labelKey, int x, int y, int width, int height, string group, int index, params string[] accepts)
         {
             EquipmentSlot s = new EquipmentSlot();
-            s.LabelKey = labelKey; s.Column = column; s.Row = row; s.Group = group; s.Index = index;
+            s.LabelKey = labelKey; s.Group = group; s.Index = index;
             s.Accepts = accepts;
-            s.Bounds = new Rectangle(4 + column * BlockWidth, 4 + row * BlockHeight, BlockWidth - 4, BlockHeight - 4);
+            s.Bounds = new Rectangle(x, y, width, height);
             slots.Add(s);
         }
 
@@ -152,8 +208,14 @@ namespace Gdc.Gui
 
         public EquipmentSlot HitTest(Point p)
         {
-            foreach (EquipmentSlot s in slots) if (s.Bounds.Contains(p)) return s;
+            foreach (EquipmentSlot s in slots)
+                if (IsVisible(s) && s.Bounds.Contains(p)) return s;
             return null;
+        }
+
+        bool IsVisible(EquipmentSlot slot)
+        {
+            return !slot.IsWeapon || slot.Group == (activeWeaponGroup ?? "weapon1");
         }
 
         public EquipmentSlot Find(string group, int index)
@@ -215,14 +277,23 @@ namespace Gdc.Gui
 
             using (Font label = new Font("Segoe UI", 7f))
             using (SolidBrush labelBrush = new SolidBrush(Color.FromArgb(120, 114, 104)))
+            using (SolidBrush activeLabel = new SolidBrush(Color.Wheat))
             using (Pen frame = new Pen(Color.FromArgb(64, 58, 50)))
+            using (Pen activeFrame = new Pen(Color.DarkGoldenrod, 2))
             using (SolidBrush empty = new SolidBrush(Color.FromArgb(34, 31, 28)))
             {
+                g.FillRectangle(empty, CharacterBackdrop);
+                if (characterBackdrop != null)
+                    g.DrawImage(characterBackdrop, CharacterBackdrop);
+                g.DrawRectangle(frame, CharacterBackdrop);
+
                 foreach (EquipmentSlot s in slots)
                 {
+                    if (!IsVisible(s)) continue;
                     Rectangle box = s.Bounds;
                     Rectangle art = new Rectangle(box.X, box.Y, box.Width, box.Height - 13);
                     g.FillRectangle(empty, art);
+                    bool active = s.IsWeapon && s.Group == activeWeaponGroup;
 
                     if (s.Item != null)
                     {
@@ -230,11 +301,13 @@ namespace Gdc.Gui
                             g.FillRectangle(tint, art);
                         DrawFitted(g, s.Item.Icon, art);
                     }
+                    else
+                        DrawFitted(g, s.FrameImage, art);
 
                     // With an item in hand every slot says whether it would take
                     // it, so a two-hander with a shield already worn is refused
                     // before the click rather than after.
-                    Pen outline = s == hovered ? Pens.Goldenrod : frame;
+                    Pen outline = s == hovered ? Pens.Goldenrod : active ? activeFrame : frame;
                     // The slot the item was taken from is left alone: it is not a
                     // destination, and clicking it just puts the item back.
                     if (held != null && s.Item != held)
@@ -254,7 +327,7 @@ namespace Gdc.Gui
                     }
 
                     if (outline != null) g.DrawRectangle(outline, art);
-                    g.DrawString(s.Label, label, labelBrush, box.X + 1, box.Bottom - 13);
+                    g.DrawString(s.Label, label, active ? activeLabel : labelBrush, box.X + 1, box.Bottom - 13);
                 }
             }
         }

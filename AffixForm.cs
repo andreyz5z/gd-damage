@@ -16,6 +16,7 @@ namespace Gdc.Gui
     {
         readonly GameData game;
         readonly Item item;
+        readonly Item draft;
         readonly ListBox choices = new ListBox();
         readonly Label what = new Label();
         readonly Label head = new Label();
@@ -29,12 +30,13 @@ namespace Gdc.Gui
         List<Affixes.Choice> all;
         bool loading;
 
-        bool Suffix { get { return suffixKind.Checked; } }
+        bool Suffix { get; set; }
 
         public AffixForm(GameData game, Item item)
         {
             this.game = game;
             this.item = item;
+            draft = Affixes.With(item, item.PrefixName, false);
 
             // Window text comes from `lang/<CODE>/edit.txt` and `common.txt`.
             Text = Lang.T("edit.affix.title");
@@ -63,7 +65,12 @@ namespace Gdc.Gui
             prefixKind.Left = filter.Right + 18; prefixKind.Top = 7;
             prefixKind.Checked = true;
             suffixKind.Left = prefixKind.Right + 14; suffixKind.Top = 7;
-            EventHandler switched = delegate { if (!loading) Reload(); };
+            EventHandler switched = delegate (object sender, EventArgs e)
+            {
+                if (!((RadioButton)sender).Checked) return;
+                Suffix = sender == suffixKind;
+                Reload();
+            };
             prefixKind.CheckedChanged += switched;
             suffixKind.CheckedChanged += switched;
             top.Controls.Add(fl); top.Controls.Add(filter);
@@ -80,17 +87,22 @@ namespace Gdc.Gui
             Button cancel = new Button { Text = Lang.T("common.cancel"), Width = 110, Height = 28, Left = 330, Top = 8 };
             ok.Click += delegate
             {
-                int i = choices.SelectedIndex;
-                if (i < 0 || i >= paths.Count) return;
-                Set(paths[i]);
+                if (item.PrefixName == draft.PrefixName && item.SuffixName == draft.SuffixName)
+                {
+                    DialogResult = DialogResult.Cancel;
+                    Close();
+                    return;
+                }
+                item.PrefixName = draft.PrefixName;
+                item.SuffixName = draft.SuffixName;
                 DialogResult = DialogResult.OK;
                 Close();
             };
             clear.Click += delegate
             {
                 Set("");
-                DialogResult = DialogResult.OK;
-                Close();
+                Fill();
+                ShowHead();
             };
             cancel.Click += delegate { DialogResult = DialogResult.Cancel; Close(); };
             buttons.Controls.Add(ok); buttons.Controls.Add(clear); buttons.Controls.Add(cancel);
@@ -99,7 +111,14 @@ namespace Gdc.Gui
             choices.BackColor = Color.FromArgb(18, 16, 14);
             choices.ForeColor = Color.FromArgb(215, 212, 205);
             choices.BorderStyle = BorderStyle.FixedSingle;
-            choices.SelectedIndexChanged += delegate { ShowWhat(); };
+            choices.SelectedIndexChanged += delegate
+            {
+                if (loading) return;
+                int i = choices.SelectedIndex;
+                if (i >= 0 && i < paths.Count) Set(paths[i]);
+                ShowHead();
+                ShowWhat();
+            };
 
             // Add controls in this order: the `Fill` control must be added first,
             // as WinForms lays controls out in reverse order.
@@ -114,11 +133,11 @@ namespace Gdc.Gui
 
         void Set(string affix)
         {
-            if (Suffix) item.SuffixName = affix;
-            else item.PrefixName = affix;
+            if (Suffix) draft.SuffixName = affix;
+            else draft.PrefixName = affix;
         }
 
-        string Current { get { return Suffix ? item.SuffixName : item.PrefixName; } }
+        string Current { get { return Suffix ? draft.SuffixName : draft.PrefixName; } }
 
         void Reload()
         {
@@ -126,7 +145,8 @@ namespace Gdc.Gui
             Cursor = Cursors.WaitCursor;
             try
             {
-                all = Affixes.Choices(game, item.BaseName, Suffix);
+                textOf.Clear();
+                all = Affixes.Choices(game, draft.BaseName, Suffix);
                 all.Sort(delegate (Affixes.Choice a, Affixes.Choice b)
                 {
                     return string.Compare(TextOf(a.Path), TextOf(b.Path), StringComparison.CurrentCultureIgnoreCase);
@@ -139,7 +159,9 @@ namespace Gdc.Gui
 
         void ShowHead()
         {
-            head.Text = Lang.WinLines(Lang.T("edit.affix.head", Worn(item.PrefixName, false), Worn(item.SuffixName, true)));
+            head.Text = Lang.WinLines(Lang.T("edit.affix.head",
+                                              Worn(draft.PrefixName, false), Worn(draft.SuffixName, true),
+                                              Lang.T("common.put")));
         }
 
         // Current item value. An affix no longer offered by the game is marked
@@ -157,7 +179,7 @@ namespace Gdc.Gui
         {
             string name = Affixes.NameOf(game, affix);
             if (!string.IsNullOrEmpty(name)) return name;
-            List<string> gives = Affixes.Gives(game, item, affix, suffix);
+            List<string> gives = Affixes.Gives(game, draft, affix, suffix);
             return gives.Count > 0 ? gives[0] : Lang.T("edit.affix.none");
         }
 
@@ -165,7 +187,7 @@ namespace Gdc.Gui
         {
             string had;
             if (textOf.TryGetValue(affix, out had)) return had;
-            string made = Affixes.Describe(game, item, affix, Suffix);
+            string made = Affixes.Describe(game, draft, affix, Suffix);
             textOf[affix] = made;
             return made;
         }
@@ -202,7 +224,7 @@ namespace Gdc.Gui
             foreach (Affixes.Choice c in all)
                 if (string.Equals(c.Path, paths[i], StringComparison.OrdinalIgnoreCase)) level = c.Level;
             if (level > 0) lines.Add(Lang.T("edit.affix.level", level));
-            lines.AddRange(Affixes.Gives(game, item, paths[i], Suffix));
+            lines.AddRange(Affixes.Gives(game, draft, paths[i], Suffix));
             what.Text = string.Join(Environment.NewLine, lines.ToArray());
         }
     }

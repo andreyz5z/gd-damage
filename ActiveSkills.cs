@@ -246,7 +246,7 @@ namespace Gdc.Gui
             List<Item> worn = new List<Item>();
             // Only the equipped weapon set is active. The reserve set contributes
             // nothing until selected.
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             foreach (Item it in worn)
             {
                 if (it == null || string.IsNullOrEmpty(it.BaseName)) continue;

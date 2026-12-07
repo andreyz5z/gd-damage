@@ -85,7 +85,7 @@ namespace Gdc.Gui
                 List<Item> worn = new List<Item>();
                 // Exclude the alternate weapon set: only the active set contributes
                 // to skill-level bonuses.
-                worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+                worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
                 foreach (Item it in worn)
                 {
                     if (string.IsNullOrEmpty(it.BaseName)) continue;

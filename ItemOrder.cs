@@ -406,8 +406,16 @@ namespace Gdc.Gui
             // turned out to be wrong.
             if (!dot && Index(Direct, rest) == 0 && !IsFlat(f)) return 298;
             if (f == "offensiveCritDamageModifier") return 299;
+            // Mythical Slugger: pierce percentage draws before knockdown, then target damage reduction.
+            if (f == "offensiveKnockdownMin" || f == "offensiveKnockdownMax") return 499;
             int t = Index(Tail, rest);
-            if (t >= 0) return 500 + t;
+            if (t >= 0)
+            {
+                // Mythical Mindwarp: percent resistance reduction draws before flat reduction.
+                int rank = 500 + 2 * t;
+                return f.StartsWith("offensiveTotalResistanceReductionAbsolute", StringComparison.Ordinal)
+                    ? rank + 1 : rank;
+            }
             int type = Index(dot ? Dot : Direct, rest);
             if (type < 0) type = 90;
             bool flat = IsFlat(f);
@@ -624,7 +632,8 @@ namespace Gdc.Gui
 
         static bool DamageTypeKnown(string f, int prefixLen)
         {
-            if (f == "offensiveCritDamageModifier") return true;
+            if (f == "offensiveCritDamageModifier" || f == "offensiveKnockdownMin" ||
+                f == "offensiveKnockdownMax") return true;
             bool dot = f.Length > prefixLen + 4 &&
                        string.CompareOrdinal(f, prefixLen, "Slow", 0, 4) == 0;
             string rest = f.Substring(dot ? prefixLen + 4 : prefixLen);
@@ -705,8 +714,16 @@ namespace Gdc.Gui
         // alone is about solitude, and we are asking whether it is NOT alone.
         static bool Alone(List<Rolled> all, int at)
         {
+            string field = all[at].Field;
             for (int i = 0; i < all.Count; i++)
-                if (i != at && SameGroup(all[i].Field, all[at].Field)) return true;
+            {
+                string other = all[i].Field;
+                if (i == at || !SameGroup(other, field)) continue;
+                // Life-Ender confirms the current-life roll before the item damage percentages.
+                // Its position among other flat offensive rolls is still unmeasured.
+                if (field == "offensivePercentCurrentLifeMin" && Within(other, 3) >= 299) continue;
+                return true;
+            }
             return false;
         }
 

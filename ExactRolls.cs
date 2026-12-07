@@ -78,7 +78,7 @@ namespace Gdc.Gui
             List<Item> worn = new List<Item>();
             // The alternate weapon set is excluded; only the equipped set affects
             // the calculation.
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             Dictionary<string, int> seen =
                 new Dictionary<string, int>(StringComparer.CurrentCultureIgnoreCase);
             foreach (Item it in worn)
@@ -174,9 +174,9 @@ namespace Gdc.Gui
         // walked in the same order every time, so the first entry of a name in the
         // file goes to the first such item worn. For two rings that does not
         // matter — they are added together and neither converts anything. For two
-        // weapons it does: only Weapons1[0] is swung, and its own conversion is
-        // read off it. Which snapshot is the main hand cannot be told from the
-        // snapshots; the main-hand order is settled by the game's own attack panel.
+        // weapons it does: a main-hand attack uses the active set's first weapon and
+        // reads that weapon's conversion. The snapshots cannot tell which is the main hand.
+        // The main-hand order is settled by the game's own attack panel.
         public Dictionary<string, double> For(string itemName, int ordinal)
         { return For(itemName, ordinal, PartBase); }
 

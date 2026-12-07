@@ -859,7 +859,7 @@ namespace Gdc.Gui
             // is switched to. Found 29 August on `_222` and swept out of every place
             // at once: two of them had already cost wrong numbers (the bonus sum and
             // skill levels), the rest were cleaned up so as not to hunt them one by one.
-                worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+                worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
                 foreach (Item it in worn)
                 {
                     if (it == null || string.IsNullOrEmpty(it.BaseName)) continue;
@@ -1238,7 +1238,7 @@ namespace Gdc.Gui
             List<Item> worn = new List<Item>();
             // THE SPARE WEAPON SET IS NOT INCLUDED — MECHANICS 14d8; see `PetMods.Of`
             // for the measurement.
-            worn.AddRange(c.Equipment); worn.AddRange(c.Weapons1);
+            worn.AddRange(c.Equipment); worn.AddRange(c.ActiveWeapons);
             foreach (Item it in worn)
             {
                 if (it == null || string.IsNullOrEmpty(it.BaseName)) continue;
