@@ -8,8 +8,6 @@ character.experience=Zkušenosti
 character.physique=Fyzická kondice
 character.cunning=Rafinovanost
 character.spirit=Duchovno
-character.health=Zdraví
-character.energy=Magická energie
 character.attributePoints=Body atributů
 character.skillPoints=Body dovedností
 character.devotionPoints=Body oddanosti
@@ -22,15 +20,16 @@ character.difficulty.elite=Elitní
 character.difficulty.ultimate=Ultimátní
 
 # Úprava čísel, která hra počítá sama
-character.freeEdit=Volná úprava atributů
 character.resetAttributes=Vrátit přidělené body
 character.resetAttributes.warning=Vrátit přidělené body atributů k novému rozdělení? Bonusy z výbavy a dovedností zůstanou v platnosti.
-character.freeEdit.warning=Těchto pět čísel počítá hra sama z utracených bodů, nošených předmětů a dovedností — vzorce jsou známé a s hrou se shodují přesně.\n\nPokud sem zapíšete vlastní hodnoty, uložená hra se přestane shodovat s tím, co hra ukazuje na obrazovce: přepočítá zdraví a energii podle svých pravidel a vaše atributy ponechá.\n\nPřesto úpravu povolit?
-character.keptInSave=Uloženo v uložené hře odděleně od toho, co hra ukazuje na obrazovce.\nKonečné zdraví a energii počítá hra sama — z utracených bodů, atributů, předmětů a dovedností — a s tímto číslem se neshodují.\nCo přesně je tu uloženo, jsme zatím nezjistili, proto je úprava uzavřená.
+character.tip.derivedSave=Uložená hra obsahuje základní hodnotu a přírůstek z přidělených bodů atributu. Na listu postavy hra započítává i bonusy z výbavy a dovedností.
 
 # Nápověda atributu
 character.tip.now={0}: nyní {1}
 character.tip.own=v uložené hře {0}, utracené body {1}
+character.tip.allocation=základ {0} + {1} za přidělené body ({2})
+character.spendAttribute=Přidělit jeden bod atributu „{0}“ (+{1})
+character.refundAttribute=Vrátit jeden bod z atributu „{0}“ (−{1})
 character.tip.fromGear=z předmětů a dovedností: {0}
 character.tip.gives=Dává (počítáno nad základ {0}):
 character.tip.percents=A procenta — základ {0} se počítá i tady:

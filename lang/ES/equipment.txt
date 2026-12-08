@@ -1,6 +1,8 @@
 # PANEL DE EQUIPO: nombres de los huecos (también aparecen en los mensajes «no va en el hueco …»).
 
 equipment.weapon1=Arma I
+equipment.swapWeaponSet=Cambiar conjunto de armas
+equipment.activeWeaponSet=Conjunto activo {0}
 equipment.offhand1=Mano izq. I
 equipment.weapon2=Arma II
 equipment.offhand2=Mano izq. II

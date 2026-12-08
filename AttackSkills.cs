@@ -721,6 +721,8 @@ namespace Gdc.Gui
                 }
                 else if (role == TreeRole.Transmuter)
                 {
+                    int slot = SkillText.Slot(rec, level);
+                    string partName = Lang.T("attack.transmuter", title, slot + 1);
                     // A TRANSMUTER FOLDS INTO THE HIT.
                     //
                     // It used to be only named ("which skill it is tied to is not derivable
@@ -777,8 +779,7 @@ namespace Gdc.Gui
                             {
                                 AttackSkill ga = Find(made, g.Trim());
                                 if (ga == null) continue;
-                                SkillPart tp = new SkillPart(rec, SkillText.Slot(rec, level),
-                                                             Lang.T("attack.transmuter", title, level));
+                                SkillPart tp = new SkillPart(rec, slot, partName);
                                 tp.FormWide = true;   // the form's, not the skill's — see FormWide
                                 ga.Parts.Add(tp);
                             }
@@ -800,8 +801,7 @@ namespace Gdc.Gui
                             // is what guards it.
                             if (IsFormWeAreIn(game, byLayout))
                             {
-                                SkillPart sp = new SkillPart(rec, SkillText.Slot(rec, level),
-                                                             Lang.T("attack.transmuter", title, level));
+                                SkillPart sp = new SkillPart(rec, slot, partName);
                                 sp.FormWide = true;
                                 spread.Add(sp);
                             }
@@ -815,8 +815,7 @@ namespace Gdc.Gui
                                 a.NotCounted.Add(why);
                         continue;
                     }
-                    owner.Parts.Add(new SkillPart(rec, SkillText.Slot(rec, level),
-                                                  Lang.T("attack.transmuter", title, level)));
+                    owner.Parts.Add(new SkillPart(rec, slot, partName));
                 }
                 else if (cls.StartsWith("SkillSecondary", StringComparison.OrdinalIgnoreCase))
                 {

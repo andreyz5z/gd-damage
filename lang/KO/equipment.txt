@@ -1,6 +1,8 @@
 # 장비 패널: 칸 이름 («… 칸에 장착할 수 없습니다» 메시지에도 나옵니다).
 
 equipment.weapon1=무기 I
+equipment.swapWeaponSet=무기 세트 전환
+equipment.activeWeaponSet=사용 중인 세트 {0}
 equipment.offhand1=보조 손 I
 equipment.weapon2=무기 II
 equipment.offhand2=보조 손 II

@@ -1,6 +1,8 @@
 # PANNEAU D'ÉQUIPEMENT : noms des emplacements (ils apparaissent aussi dans les messages « ne va pas dans l'emplacement … »).
 
 equipment.weapon1=Arme I
+equipment.swapWeaponSet=Changer de jeu d’armes
+equipment.activeWeaponSet=Jeu d’armes actif {0}
 equipment.offhand1=Main gauche I
 equipment.weapon2=Arme II
 equipment.offhand2=Main gauche II

@@ -1,6 +1,8 @@
 # PANNELLO DELL'EQUIPAGGIAMENTO: nomi degli slot (compaiono anche nei messaggi «non va nello slot …»).
 
 equipment.weapon1=Arma I
+equipment.swapWeaponSet=Cambia set di armi
+equipment.activeWeaponSet=Set attivo {0}
 equipment.offhand1=Mano sec. I
 equipment.weapon2=Arma II
 equipment.offhand2=Mano sec. II

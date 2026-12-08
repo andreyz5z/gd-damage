@@ -41,7 +41,7 @@ edit.report.impossible={0}: to pole nigdy nie daje wartości {1}
 # Okno bonusu wyniesienia
 edit.affixSet=Prefiks: {0}\nSufiks: {1}
 edit.affix.title=Prefiks i sufiks
-edit.affix.head=Teraz: prefiks — {0};   sufiks — {1}\nPokazano tylko te, które gra daje przedmiotom tego rodzaju; kropką oznaczono rzadkie (zielone).\nLiczby na liście to te WYLOSOWANE dla tego przedmiotu: afiks jest losowany, a to, co tu widzisz, dostajesz.
+edit.affix.head=Wybrano: prefiks — {0}; sufiks — {1}\nLista pokazuje dostępne afiksy i ich wylosowane wartości. Kropka oznacza rzadkie afiksy.\nWybierz prefiks i sufiks, a następnie kliknij „{2}”, aby zastosować oba.
 edit.affix.prefix=Prefiks
 edit.affix.suffix=Sufiks
 edit.affix.none=brak

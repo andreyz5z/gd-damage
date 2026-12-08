@@ -41,7 +41,7 @@ edit.report.impossible={0}：此栏位永远不会得到数值 {1}
 # 飞升加成窗口
 edit.affixSet=前缀：{0}\n后缀：{1}
 edit.affix.title=前缀和后缀
-edit.affix.head=当前：前缀 — {0};   后缀 — {1}\n只显示游戏会给此类物品的词缀；圆点标记稀有（绿色）。\n列表中的数字是为这件物品随机出的值：词缀是随机的，你在这里看到的就是你会得到的。
+edit.affix.head=已选：前缀 — {0}；后缀 — {1}\n列表显示可选词缀及其随机数值。圆点表示稀有词缀。\n选好前缀和后缀后，点击「{2}」同时应用。
 edit.affix.prefix=前缀
 edit.affix.suffix=后缀
 edit.affix.none=无

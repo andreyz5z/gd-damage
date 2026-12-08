@@ -8,8 +8,6 @@ character.experience=Esperienza
 character.physique=Fisico
 character.cunning=Acume
 character.spirit=Spirito
-character.health=Salute
-character.energy=Energia
 character.attributePoints=Punti Attributo
 character.skillPoints=Punti Abilità
 character.devotionPoints=Punti Devozione
@@ -22,15 +20,16 @@ character.difficulty.elite=Elite
 character.difficulty.ultimate=Suprema
 
 # Modificare i numeri che il gioco calcola da sé
-character.freeEdit=Modifica libera degli attributi
 character.resetAttributes=Recupera i punti investiti
 character.resetAttributes.warning=Recuperare i punti attributo investiti per ridistribuirli? I bonus di equipaggiamento e abilità rimangono attivi.
-character.freeEdit.warning=Il gioco calcola da sé questi cinque numeri a partire dai punti spesi, dagli oggetti indossati e dalle abilità: le formule sono note e coincidono esattamente con il gioco.\n\nSe scrivi qui valori tuoi, il salvataggio non corrisponderà più a ciò che il gioco mostra a schermo: ricalcolerà salute ed energia con le sue regole e manterrà i tuoi attributi.\n\nConsentire comunque la modifica?
-character.keptInSave=Conservato nel salvataggio separatamente da ciò che il gioco mostra a schermo.\nLa salute e l'energia finali le calcola il gioco stesso — dai punti spesi, dagli attributi, dagli oggetti e dalle abilità — e non coincidono con questo numero.\nCosa venga conservato esattamente qui non l'abbiamo ancora scoperto, per questo la modifica è chiusa.
+character.tip.derivedSave=Il salvataggio contiene il valore base più l’aumento dovuto ai punti attributo investiti. La scheda del personaggio include anche i bonus di equipaggiamento e abilità.
 
 # Suggerimento di un attributo
 character.tip.now={0}: ora {1}
 character.tip.own=nel salvataggio {0}, punti spesi {1}
+character.tip.allocation=base {0} + {1} dai punti investiti ({2})
+character.spendAttribute=Investi un punto in «{0}» (+{1})
+character.refundAttribute=Recupera un punto da «{0}» (−{1})
 character.tip.fromGear=da oggetti e abilità: {0}
 character.tip.gives=Dà (contato oltre la base {0}):
 character.tip.percents=E le percentuali: anche qui conta la base {0}:

@@ -8,8 +8,6 @@ character.experience=Kinh Nghiệm
 character.physique=Thể Chất
 character.cunning=Khéo Léo
 character.spirit=Tinh Thần
-character.health=Máu
-character.energy=Năng Lượng
 character.attributePoints=Điểm Tiềm Năng
 character.skillPoints=Điểm Kỹ Năng
 character.devotionPoints=Điểm Tín Ngưỡng
@@ -22,15 +20,16 @@ character.difficulty.elite=Cao Cấp
 character.difficulty.ultimate=Tối Thượng
 
 # Sửa các con số mà trò chơi tự tính
-character.freeEdit=Sửa thuộc tính tự do
 character.resetAttributes=Hoàn lại điểm đã phân bổ
 character.resetAttributes.warning=Hoàn lại điểm tiềm năng đã phân bổ để phân bổ lại? Phần thưởng từ trang bị và kỹ năng vẫn có hiệu lực.
-character.freeEdit.warning=Trò chơi tự tính năm con số này từ số điểm đã dùng, vật phẩm đang mặc và kỹ năng — các công thức đã được hiểu rõ và khớp chính xác với trò chơi.\n\nNếu bạn ghi giá trị riêng vào đây, bản lưu sẽ không còn khớp với những gì trò chơi hiện trên màn hình: nó sẽ tính lại máu và năng lượng theo quy tắc riêng và giữ nguyên thuộc tính của bạn.\n\nVẫn cho phép sửa?
-character.keptInSave=Được lưu trong bản lưu tách riêng khỏi những gì trò chơi hiện trên màn hình.\nMáu và năng lượng cuối cùng do chính trò chơi tính — từ điểm đã dùng, thuộc tính, vật phẩm và kỹ năng — và không khớp với con số này.\nChính xác thứ gì được lưu ở đây chúng tôi chưa tìm ra, vì vậy không cho sửa.
+character.tip.derivedSave=Bản lưu ghi giá trị gốc cộng phần tăng từ điểm tiềm năng đã phân bổ. Bảng nhân vật còn tính cả chỉ số cộng thêm từ trang bị và kỹ năng.
 
 # Chú giải thuộc tính
 character.tip.now={0}: hiện tại {1}
 character.tip.own=trong bản lưu {0}, điểm đã dùng {1}
+character.tip.allocation=giá trị gốc {0} + {1} từ số điểm đã phân bổ ({2})
+character.spendAttribute=Phân bổ một điểm vào «{0}» (+{1})
+character.refundAttribute=Hoàn lại một điểm từ «{0}» (−{1})
 character.tip.fromGear=từ vật phẩm và kỹ năng: {0}
 character.tip.gives=Mang lại (tính thêm trên mức gốc {0}):
 character.tip.percents=Và phần trăm — mức gốc {0} cũng được tính ở đây:

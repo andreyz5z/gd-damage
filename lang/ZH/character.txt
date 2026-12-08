@@ -8,8 +8,6 @@ character.experience=经验
 character.physique=体格
 character.cunning=灵巧
 character.spirit=精神
-character.health=生命
-character.energy=能量
 character.attributePoints=属性点
 character.skillPoints=技能点
 character.devotionPoints=虔诚点数
@@ -22,15 +20,16 @@ character.difficulty.elite=精英
 character.difficulty.ultimate=终极
 
 # 编辑游戏自己计算的数字
-character.freeEdit=自由编辑属性
 character.resetAttributes=返还已分配的属性点
 character.resetAttributes.warning=返还已分配的属性点以便重新分配？装备和技能的加成仍然有效。
-character.freeEdit.warning=这五个数字由游戏根据已花费的点数、穿戴的物品和技能自行计算——公式已经弄清，与游戏完全一致。\n\n如果在这里写入自己的数值，存档将与游戏屏幕上显示的内容不一致：游戏会按自己的规则重新计算生命和能量，而保留你的属性。\n\n仍然允许编辑吗？
-character.keptInSave=与游戏屏幕上显示的内容分开保存在存档中。\n最终的生命和能量由游戏自己根据已花费的点数、属性、物品和技能计算，与这个数字不一致。\n这里具体保存的是什么我们还没弄清楚，所以编辑已关闭。
+character.tip.derivedSave=存档中的数值为基础值加上分配属性点带来的增量。角色面板还会计入装备和技能的加成。
 
 # 属性提示
 character.tip.now={0}：当前 {1}
 character.tip.own=存档中 {0}，已花费点数 {1}
+character.tip.allocation=基础值 {0} + {1}（已分配 {2} 点）
+character.spendAttribute=为「{0}」分配 1 点（+{1}）
+character.refundAttribute=从「{0}」返还 1 点（−{1}）
 character.tip.fromGear=来自物品和技能：{0}
 character.tip.gives=提供（按超出基础值 {0} 的部分计算）：
 character.tip.percents=以及百分比——这里也计入基础值 {0}：

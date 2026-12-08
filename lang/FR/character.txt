@@ -8,8 +8,6 @@ character.experience=Expérience
 character.physique=Physique
 character.cunning=Malice
 character.spirit=Esprit
-character.health=Santé
-character.energy=Énergie
 character.attributePoints=Points d'attributs
 character.skillPoints=Points de compétences
 character.devotionPoints=Points de Dévotion
@@ -22,15 +20,16 @@ character.difficulty.elite=Élite
 character.difficulty.ultimate=Ultime
 
 # Modifier les nombres que le jeu calcule lui-même
-character.freeEdit=Modifier librement les attributs
 character.resetAttributes=Récupérer les points investis
 character.resetAttributes.warning=Récupérer les points d’attribut investis pour les réattribuer ? Les bonus d’équipement et de compétences restent actifs.
-character.freeEdit.warning=Le jeu calcule lui-même ces cinq nombres à partir des points dépensés, des objets portés et des compétences — les formules sont comprises et correspondent exactement au jeu.\n\nSi vous écrivez vos propres valeurs ici, la sauvegarde ne correspondra plus à ce que le jeu affiche à l'écran : il recalculera la santé et l'énergie selon ses propres règles et gardera vos attributs.\n\nAutoriser quand même la modification ?
-character.keptInSave=Conservé dans la sauvegarde séparément de ce que le jeu affiche à l'écran.\nLa santé et l'énergie finales sont calculées par le jeu lui-même — à partir des points dépensés, des attributs, des objets et des compétences — et ne correspondent pas à ce nombre.\nCe qui est exactement conservé ici, nous ne l'avons pas encore établi, c'est pourquoi la modification est fermée.
+character.tip.derivedSave=La sauvegarde contient la valeur de base augmentée par les points d’attribut investis. La fiche du personnage tient aussi compte des bonus d’équipement et de compétences.
 
 # Infobulle d'un attribut
 character.tip.now={0} : actuellement {1}
 character.tip.own=dans la sauvegarde {0}, points dépensés {1}
+character.tip.allocation=base {0} + {1} pour les points investis ({2})
+character.spendAttribute=Investir un point dans « {0} » (+{1})
+character.refundAttribute=Récupérer un point investi dans « {0} » (−{1})
 character.tip.fromGear=des objets et compétences : {0}
 character.tip.gives=Donne (compté en plus de la base {0}) :
 character.tip.percents=Et les pourcentages — la base {0} compte ici aussi :

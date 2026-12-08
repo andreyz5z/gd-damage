@@ -41,7 +41,7 @@ edit.report.impossible={0}: ô này không bao giờ cho giá trị {1}
 # Cửa sổ chỉ số thăng hoa
 edit.affixSet=Tiền tố: {0}\nHậu tố: {1}
 edit.affix.title=Tiền tố và hậu tố
-edit.affix.head=Hiện tại: tiền tố — {0};   hậu tố — {1}\nChỉ hiện những cái trò chơi gắn cho vật phẩm loại này; chấm tròn đánh dấu loại hiếm (xanh lá).\nCác con số trong danh sách là ĐÃ GIEO cho vật phẩm này: phụ tố được gieo ngẫu nhiên, và thứ bạn thấy ở đây là thứ bạn nhận.
+edit.affix.head=Đã chọn: tiền tố — {0}; hậu tố — {1}\nDanh sách hiển thị các phụ tố có thể chọn và giá trị gieo được. Dấu chấm đánh dấu phụ tố hiếm.\nChọn tiền tố và hậu tố, rồi nhấn «{2}» để áp dụng cả hai.
 edit.affix.prefix=Tiền tố
 edit.affix.suffix=Hậu tố
 edit.affix.none=không có

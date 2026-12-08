@@ -1,6 +1,8 @@
 # BẢNG TRANG BỊ: tên các ô (cũng xuất hiện trong thông báo «không lắp vào ô … được»).
 
 equipment.weapon1=Vũ khí I
+equipment.swapWeaponSet=Đổi bộ vũ khí
+equipment.activeWeaponSet=Bộ đang dùng {0}
 equipment.offhand1=Tay phụ I
 equipment.weapon2=Vũ khí II
 equipment.offhand2=Tay phụ II

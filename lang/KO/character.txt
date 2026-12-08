@@ -8,8 +8,6 @@ character.experience=경험치
 character.physique=힘
 character.cunning=민첩
 character.spirit=정신
-character.health=체력
-character.energy=에너지
 character.attributePoints=능력치 포인트
 character.skillPoints=스킬 포인트
 character.devotionPoints=디보션 포인트
@@ -22,15 +20,16 @@ character.difficulty.elite=엘리트
 character.difficulty.ultimate=얼티밋
 
 # 게임이 직접 계산하는 숫자 편집
-character.freeEdit=능력치 자유 편집
 character.resetAttributes=투자한 포인트 반환
 character.resetAttributes.warning=투자한 능력치 포인트를 다시 배분할 수 있도록 반환할까요? 장비와 기술의 보너스는 계속 적용됩니다.
-character.freeEdit.warning=이 다섯 숫자는 사용한 포인트, 착용한 아이템, 스킬로 게임이 직접 계산합니다 — 공식은 밝혀졌으며 게임과 정확히 일치합니다.\n\n여기에 직접 값을 쓰면 세이브가 게임 화면의 표시와 맞지 않게 됩니다: 게임은 자기 규칙으로 체력과 에너지를 다시 계산하고, 능력치는 그대로 둡니다.\n\n그래도 편집을 허용할까요?
-character.keptInSave=게임 화면의 표시와는 별도로 세이브에 저장되어 있습니다.\n최종 체력과 에너지는 사용한 포인트, 능력치, 아이템, 스킬로 게임이 직접 계산하며, 이 숫자와 일치하지 않습니다.\n여기에 정확히 무엇이 저장되는지는 아직 알아내지 못해 편집을 막아 두었습니다.
+character.tip.derivedSave=세이브에는 기본값에 투자한 능력치 포인트로 증가한 수치를 더한 값이 저장됩니다. 캐릭터 창에는 장비와 스킬 보너스도 적용됩니다.
 
 # 능력치 툴팁
 character.tip.now={0}: 현재 {1}
 character.tip.own=세이브 {0}, 사용한 포인트 {1}
+character.tip.allocation=기본값 {0} + {1} (투자한 포인트 {2})
+character.spendAttribute=‘{0}’에 1포인트 투자 (+{1})
+character.refundAttribute=‘{0}’에 투자한 1포인트 반환 (−{1})
 character.tip.fromGear=아이템과 스킬에서: {0}
 character.tip.gives=효과 (기본값 {0}을 넘는 만큼 계산):
 character.tip.percents=그리고 비율 — 여기서도 기본값 {0}이 계산됩니다:

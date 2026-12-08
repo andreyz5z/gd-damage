@@ -41,7 +41,7 @@ edit.report.impossible={0}: questo campo non dà mai il valore {1}
 # Finestra del bonus di ascensione
 edit.affixSet=Prefisso: {0}\nSuffisso: {1}
 edit.affix.title=Prefisso e suffisso
-edit.affix.head=Ora: prefisso — {0};   suffisso — {1}\nSono mostrati solo quelli che il gioco mette sugli oggetti di questo tipo; un punto segna i rari (verdi).\nI numeri nell'elenco sono quelli ESTRATTI per questo oggetto: un affisso viene estratto, e ciò che vedi qui è ciò che ottieni.
+edit.affix.head=Selezione: prefisso — {0}; suffisso — {1}\nL’elenco mostra gli affissi disponibili e i loro valori estratti. Un punto indica gli affissi rari.\nScegli prefisso e suffisso, poi fai clic su «{2}» per applicarli entrambi.
 edit.affix.prefix=Prefisso
 edit.affix.suffix=Suffisso
 edit.affix.none=nessuno

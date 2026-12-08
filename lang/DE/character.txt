@@ -8,8 +8,6 @@ character.experience=Erfahrung
 character.physique=Konstitution
 character.cunning=Raffinesse
 character.spirit=Geist
-character.health=Leben
-character.energy=Energie
 character.attributePoints=Attributpunkte
 character.skillPoints=Fähigkeitspunkte
 character.devotionPoints=Devotionspunkte
@@ -22,15 +20,16 @@ character.difficulty.elite=Elite
 character.difficulty.ultimate=Ultimativ
 
 # Die Zahlen bearbeiten, die das Spiel selbst berechnet
-character.freeEdit=Attribute frei bearbeiten
 character.resetAttributes=Investierte Punkte zurückgeben
 character.resetAttributes.warning=Investierte Attributpunkte zur Neuverteilung zurückgeben? Boni von Ausrüstung und Fertigkeiten bleiben wirksam.
-character.freeEdit.warning=Diese fünf Zahlen berechnet das Spiel selbst aus vergebenen Punkten, getragenen Gegenständen und Fähigkeiten — die Formeln sind verstanden und stimmen mit dem Spiel genau überein.\n\nWenn du hier eigene Werte einträgst, weicht der Spielstand von dem ab, was das Spiel auf dem Bildschirm zeigt: Es berechnet Leben und Energie nach seinen eigenen Regeln neu und behält deine Attribute.\n\nBearbeiten trotzdem erlauben?
-character.keptInSave=Wird im Spielstand getrennt von dem gespeichert, was das Spiel auf dem Bildschirm zeigt.\nDas endgültige Leben und die Energie berechnet das Spiel selbst — aus vergebenen Punkten, Attributen, Gegenständen und Fähigkeiten — und sie stimmen nicht mit dieser Zahl überein.\nWas genau hier gespeichert wird, haben wir noch nicht herausgefunden, daher ist das Bearbeiten gesperrt.
+character.tip.derivedSave=Im Spielstand stehen der Grundwert und der Zuwachs durch investierte Attributpunkte. In der Charakterübersicht zählt das Spiel auch Boni aus Ausrüstung und Fertigkeiten.
 
 # Tooltip eines Attributs
 character.tip.now={0}: jetzt {1}
 character.tip.own=im Spielstand {0}, vergebene Punkte {1}
+character.tip.allocation=Grundwert {0} + {1} durch {2} investierte Punkte
+character.spendAttribute=Einen Punkt in „{0}“ investieren (+{1})
+character.refundAttribute=Einen Punkt aus „{0}“ zurücknehmen (−{1})
 character.tip.fromGear=von Gegenständen und Fähigkeiten: {0}
 character.tip.gives=Gibt (gezählt über der Basis {0}):
 character.tip.percents=Und die Prozente — die Basis {0} zählt auch hier:

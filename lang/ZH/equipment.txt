@@ -1,6 +1,8 @@
 # 装备面板：栏位名称（也出现在「不能装在…栏位」的消息中）。
 
 equipment.weapon1=武器 I
+equipment.swapWeaponSet=切换武器组
+equipment.activeWeaponSet=当前武器组 {0}
 equipment.offhand1=副手 I
 equipment.weapon2=武器 II
 equipment.offhand2=副手 II

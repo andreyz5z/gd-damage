@@ -1,6 +1,8 @@
 # 装備パネル: スロット名 (「… スロットに装備できません」のメッセージにも出ます)。
 
 equipment.weapon1=武器 I
+equipment.swapWeaponSet=武器セットを切り替える
+equipment.activeWeaponSet=使用中の武器セット {0}
 equipment.offhand1=オフハンド I
 equipment.weapon2=武器 II
 equipment.offhand2=オフハンド II

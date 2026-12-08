@@ -8,8 +8,6 @@ character.experience=経験
 character.physique=体格
 character.cunning=狡猾性
 character.spirit=精神力
-character.health=ヘルス
-character.energy=エナジー
 character.attributePoints=属性ポイント
 character.skillPoints=スキルポイント
 character.devotionPoints=祈祷ポイント
@@ -22,15 +20,16 @@ character.difficulty.elite=エリート
 character.difficulty.ultimate=アルティメット
 
 # ゲームが自分で計算する数値の編集
-character.freeEdit=属性を自由に編集
 character.resetAttributes=割り振ったポイントを戻す
 character.resetAttributes.warning=割り振った属性ポイントを未使用に戻しますか？ 装備とスキルのボーナスは引き続き適用されます。
-character.freeEdit.warning=この 5 つの数値は、使ったポイント、装備しているアイテム、スキルからゲームが自分で計算します — 計算式は解明済みで、ゲームと正確に一致します。\n\nここに独自の値を書き込むと、セーブは画面上のゲームの表示と一致しなくなります: ゲームは独自の規則でヘルスとエナジーを計算し直し、あなたの属性はそのまま残します。\n\nそれでも編集を許可しますか？
-character.keptInSave=画面上のゲームの表示とは別に、セーブに保存されています。\n最終的なヘルスとエナジーは、使ったポイント、属性、アイテム、スキルからゲーム自身が計算し、この数値とは一致しません。\nここに何が保存されているのかはまだ解明できていないため、編集は閉じています。
+character.tip.derivedSave=セーブには基本値に割り振った属性ポイントによる上昇分を加えた値が保存されます。キャラクター画面には装備とスキルのボーナスも反映されます。
 
 # 属性のツールチップ
 character.tip.now={0}: 現在 {1}
 character.tip.own=セーブ内 {0}、使ったポイント {1}
+character.tip.allocation=基本値 {0} + {1}（割り振ったポイント: {2}）
+character.spendAttribute=「{0}」に 1 ポイント割り振る (+{1})
+character.refundAttribute=「{0}」から 1 ポイント戻す (−{1})
 character.tip.fromGear=アイテムとスキルから: {0}
 character.tip.gives=効果 (基本値 {0} を超えた分を計算):
 character.tip.percents=そして割合 — ここでも基本値 {0} が数えられます:

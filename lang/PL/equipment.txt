@@ -1,6 +1,8 @@
 # PANEL WYPOSAŻENIA: nazwy miejsc (pojawiają się też w komunikatach „nie pasuje do miejsca …”).
 
 equipment.weapon1=Broń I
+equipment.swapWeaponSet=Przełącz zestaw broni
+equipment.activeWeaponSet=Aktywny zestaw {0}
 equipment.offhand1=2. ręka I
 equipment.weapon2=Broń II
 equipment.offhand2=2. ręka II

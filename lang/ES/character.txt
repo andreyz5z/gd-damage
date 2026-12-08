@@ -8,8 +8,6 @@ character.experience=Experiencia
 character.physique=Constitución
 character.cunning=Astucia
 character.spirit=Espíritu
-character.health=Vida
-character.energy=Energía
 character.attributePoints=Puntos de atributo
 character.skillPoints=Puntos de habilidad
 character.devotionPoints=Puntos de devoción
@@ -22,15 +20,16 @@ character.difficulty.elite=Épica
 character.difficulty.ultimate=Legendaria
 
 # Editar los números que el juego calcula por sí mismo
-character.freeEdit=Editar atributos libremente
 character.resetAttributes=Recuperar puntos invertidos
 character.resetAttributes.warning=¿Devolver los puntos de atributo invertidos para volver a repartirlos? Se mantienen las bonificaciones de equipo y habilidades.
-character.freeEdit.warning=El juego calcula por sí mismo estos cinco números a partir de los puntos gastados, los objetos equipados y las habilidades; las fórmulas se conocen y coinciden exactamente con el juego.\n\nSi escribes aquí tus propios valores, la partida dejará de coincidir con lo que el juego muestra en pantalla: recalculará la vida y la energía según sus propias reglas y conservará tus atributos.\n\n¿Permitir la edición de todos modos?
-character.keptInSave=Se guarda en la partida aparte de lo que el juego muestra en pantalla.\nLa vida y la energía finales las calcula el propio juego —a partir de los puntos gastados, los atributos, los objetos y las habilidades— y no coinciden con este número.\nQué se guarda exactamente aquí aún no lo hemos averiguado, por eso la edición está cerrada.
+character.tip.derivedSave=La partida guarda el valor base más el aumento de los puntos de atributo invertidos. La ficha del personaje también incluye las bonificaciones del equipo y las habilidades.
 
 # Descripción emergente de un atributo
 character.tip.now={0}: ahora {1}
 character.tip.own=en la partida {0}, puntos gastados {1}
+character.tip.allocation=base {0} + {1} por los puntos invertidos ({2})
+character.spendAttribute=Invertir un punto en «{0}» (+{1})
+character.refundAttribute=Recuperar un punto de «{0}» (−{1})
 character.tip.fromGear=de objetos y habilidades: {0}
 character.tip.gives=Otorga (contado sobre la base {0}):
 character.tip.percents=Y los porcentajes; la base {0} también cuenta aquí:

@@ -41,7 +41,7 @@ edit.report.impossible={0} : ce champ ne donne jamais la valeur {1}
 # Fenêtre du bonus d'ascension
 edit.affixSet=Préfixe : {0}\nSuffixe : {1}
 edit.affix.title=Préfixe et suffixe
-edit.affix.head=Actuellement : préfixe — {0} ;   suffixe — {1}\nSeuls ceux que le jeu donne aux objets de ce type sont affichés ; un point marque les rares (verts).\nLes nombres de la liste sont ceux TIRÉS pour cet objet : un affixe est tiré au sort, et ce que vous voyez ici est ce que vous obtenez.
+edit.affix.head=Sélection : préfixe — {0} ; suffixe — {1}\nLa liste affiche les affixes disponibles et leurs valeurs tirées au sort. Un point indique les affixes rares.\nChoisissez le préfixe et le suffixe, puis cliquez sur « {2} » pour appliquer les deux.
 edit.affix.prefix=Préfixe
 edit.affix.suffix=Suffixe
 edit.affix.none=aucun

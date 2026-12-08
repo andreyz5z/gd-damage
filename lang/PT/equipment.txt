@@ -1,6 +1,8 @@
 # PAINEL DE EQUIPAMENTO: nomes dos espaços (aparecem também nas mensagens «não vai no espaço …»).
 
 equipment.weapon1=Arma I
+equipment.swapWeaponSet=Alternar conjunto de armas
+equipment.activeWeaponSet=Conjunto ativo {0}
 equipment.offhand1=Mão sec. I
 equipment.weapon2=Arma II
 equipment.offhand2=Mão sec. II

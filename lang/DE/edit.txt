@@ -41,7 +41,7 @@ edit.report.impossible={0}: dieses Feld ergibt nie den Wert {1}
 # Fenster des Aufstiegsbonus
 edit.affixSet=Präfix: {0}\nSuffix: {1}
 edit.affix.title=Präfix und Suffix
-edit.affix.head=Jetzt: Präfix — {0};   Suffix — {1}\nGezeigt werden nur die, die das Spiel Gegenständen dieser Art gibt; ein Punkt markiert die seltenen (grünen).\nDie Zahlen in der Liste sind die für diesen Gegenstand AUSGEWÜRFELTEN: Ein Affix wird ausgewürfelt, und was du hier siehst, bekommst du.
+edit.affix.head=Ausgewählt: Präfix — {0}; Suffix — {1}\nDie Liste zeigt verfügbare Affixe mit ihren ausgewürfelten Werten. Seltene Affixe haben einen Punkt.\nWähle Präfix und Suffix und klicke dann auf „{2}“, um beide zu übernehmen.
 edit.affix.prefix=Präfix
 edit.affix.suffix=Suffix
 edit.affix.none=keins

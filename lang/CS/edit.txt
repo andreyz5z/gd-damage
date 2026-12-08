@@ -41,7 +41,7 @@ edit.report.impossible={0}: toto pole nikdy nedává hodnotu {1}
 # Okno bonusu povznesení
 edit.affixSet=Předpona: {0}\nPřípona: {1}
 edit.affix.title=Předpona a přípona
-edit.affix.head=Nyní: předpona — {0};   přípona — {1}\nZobrazeny jsou jen ty, které hra dává předmětům tohoto druhu; tečka značí vzácné (zelené).\nČísla v seznamu jsou VYLOSOVANÁ pro tento předmět: přívlastek se losuje, a co tu vidíte, to dostanete.
+edit.affix.head=Vybráno: předpona — {0}; přípona — {1}\nSeznam ukazuje dostupné předpony a přípony a jejich vylosované hodnoty. Tečka značí vzácné.\nVyberte předponu i příponu a kliknutím na „{2}“ použijte obě najednou.
 edit.affix.prefix=Předpona
 edit.affix.suffix=Přípona
 edit.affix.none=žádná

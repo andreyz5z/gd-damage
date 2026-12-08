@@ -1,6 +1,8 @@
 # PANEL VYBAVENÍ: názvy míst (objevují se i ve zprávách „nepatří na místo …“).
 
 equipment.weapon1=Zbraň I
+equipment.swapWeaponSet=Přepnout sadu zbraní
+equipment.activeWeaponSet=Aktivní sada {0}
 equipment.offhand1=Druhá ruka I
 equipment.weapon2=Zbraň II
 equipment.offhand2=Druhá ruka II

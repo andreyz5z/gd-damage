@@ -41,7 +41,7 @@ edit.report.impossible={0}: este campo nunca dá o valor {1}
 # Janela do bônus de ascensão
 edit.affixSet=Prefixo: {0}\nSufixo: {1}
 edit.affix.title=Prefixo e sufixo
-edit.affix.head=Agora: prefixo — {0};   sufixo — {1}\nSão mostrados apenas os que o jogo põe em itens deste tipo; um ponto marca os raros (verdes).\nOs números da lista são os SORTEADOS para este item: um afixo é sorteado, e o que você vê aqui é o que recebe.
+edit.affix.head=Seleção: prefixo — {0}; sufixo — {1}\nA lista mostra os afixos disponíveis e seus valores sorteados. Um ponto indica os afixos raros.\nEscolha o prefixo e o sufixo e clique em «{2}» para aplicar os dois.
 edit.affix.prefix=Prefixo
 edit.affix.suffix=Sufixo
 edit.affix.none=nenhum

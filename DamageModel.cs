@@ -627,6 +627,12 @@ namespace Gdc.Gui
         // can be broken on purpose and the `_Telianor` stand seen going red (PLAN, rule 12).
         public static bool MultModifiersAdd;
 
+        double SkillDamageMultiplier()
+        {
+            const string field = "offensiveDamageMultModifier";
+            return MultModifiersAdd ? 1 + Skl(field) / 100.0 : SklProduct(field);
+        }
+
         // `--dotoffhandbreak` — give a skill that strikes with the OFF HAND the FIRST hand's
         // dot pool again, i.e. the rule as it stood before 16 October. `_RuneTask`'s Aegis
         // goes back to 29077 against the game's 26027 (MECHANICS 150). Nothing else reads it.
@@ -1133,7 +1139,7 @@ namespace Gdc.Gui
                               "   " + p.Rec.Path);
                     List<Move> hers =
                         new List<Move>();
-                    Conversion.Read(p.Rec, null, hers);
+                    Conversion.Read(p.Rec, null, hers, p.Who, p.Slot);
                     foreach (Move m in hers)
                         Trace.Add("    its conversion " + m.From + " → " + m.To +
                                   "  " + Fmt(m.Percent) + "%   (applies FIRST)");
@@ -1682,19 +1688,22 @@ namespace Gdc.Gui
             Pool retal = null;
             double retalPct = Skill == null
                             ? 0 : Skill.Sum("retaliationDamagePct", withTemporary) / 100.0;
+            // The strike's final multiplier also scales its retaliation share.
+            double retalScale = retalPct > 0.0001 ? retalPct * SkillDamageMultiplier() : 0;
             if (retalPct > 0.0001 && Retaliation.Count > 0)
             {
                 retal = new Pool();
                 foreach (DamageLine r in Retaliation)
                     if (retal.Lo.ContainsKey(r.Type))
-                    { retal.Lo[r.Type] = r.Min * retalPct; retal.Hi[r.Type] = r.Max * retalPct; }
+                    { retal.Lo[r.Type] = r.Min * retalScale; retal.Hi[r.Type] = r.Max * retalScale; }
                 List<Move> mine = SkillConversions();
                 if (mine.Count > 0) Conversion.Pass(retal, mine, true);
                 foreach (Kind kk in Kinds)
                     if (retal.Hi[kk.Field] > 0.5)
                         Trace.Add("retaliation into the strike " + kk.Field + ": " +
                                   Exact(retal.Lo[kk.Field]) + "–" + Exact(retal.Hi[kk.Field]) +
-                                  "   (" + Exact(retalPct * 100) + "% of the retaliation)");
+                                  "   (" + Exact(retalPct * 100) + "% of the retaliation × " +
+                                  Exact(retalScale / retalPct) + " skill multiplier)");
             }
             // ...AND THE SAME SHARE OF THE RETALIATION'S DOT PART — it goes into the hit's
             // DOT line. Analysis and numbers at `Retaliate` above.
@@ -1704,7 +1713,7 @@ namespace Gdc.Gui
                 retalDot = retalIntoDot = new Pool();
                 foreach (DamageLine r in RetaliationDot)
                     if (retalDot.DotLo.ContainsKey(r.Type))
-                    { retalDot.DotLo[r.Type] = r.Min * retalPct; retalDot.DotHi[r.Type] = r.Max * retalPct; }
+                    { retalDot.DotLo[r.Type] = r.Min * retalScale; retalDot.DotHi[r.Type] = r.Max * retalScale; }
                 List<Move> mine2 = SkillConversions();
                 if (mine2.Count > 0) Conversion.Pass(retalDot, mine2, true);
                 foreach (Kind kk in Kinds)
@@ -3641,9 +3650,7 @@ namespace Gdc.Gui
                 if (!string.Equals(m.To, to, StringComparison.Ordinal)) continue;
                 if (!string.Equals(m.From, from, StringComparison.Ordinal)) continue;
                 if (prefix == "offensiveSlow" && !DotName.ContainsKey(to)) continue;
-                double share = m.Percent / 100.0;
-                if (share > 1) share = 1;
-                share *= LeftBeforeElemental(m);
+                double share = CharacterConversionShare(m);
                 double left = 1 - SkillOut(m.From);
                 if (left <= 0) continue;
                 if (Math.Abs(Sum(prefix + m.From + "Min") + Skl(prefix + m.From + "Min")) <= 0.0001) continue;
@@ -4068,9 +4075,7 @@ namespace Gdc.Gui
             // are the same number, and both `_Iman` (×1.11) and `_555` (×1.12) had exactly
             // one. `--multadd` puts the addition back, so the stand can be seen red.
             {
-                double mult = MultModifiersAdd
-                                  ? 1 + Skl("offensiveDamageMultModifier") / 100.0
-                                  : SklProduct("offensiveDamageMultModifier");
+                double mult = SkillDamageMultiplier();
                 if (Math.Abs(mult - 1) > 0.0001) m *= mult;
             }
             return m;
@@ -4249,6 +4254,33 @@ namespace Gdc.Gui
             return elemOut >= 1 ? 0 : 1 - elemOut;
         }
 
+        Dictionary<(string Source, bool Late, bool Elemental), double> characterConversionTotals;
+
+        static (string Source, bool Late, bool Elemental) CharacterConversionGroup(Move move)
+        {
+            return (move.From, Conversion.Staged && move.Late,
+                    Conversion.ElementalFirst && move.FromElemental);
+        }
+
+        double CharacterConversionShare(Move move)
+        {
+            if (characterConversionTotals == null)
+            {
+                characterConversionTotals = new Dictionary<(string, bool, bool), double>();
+                foreach (Move other in Conversions())
+                {
+                    var group = CharacterConversionGroup(other);
+                    characterConversionTotals.TryGetValue(group, out double total);
+                    characterConversionTotals[group] = total + other.Percent;
+                }
+            }
+
+            // Conversion.Pass normalizes each source's outgoing shares within
+            // a pass. The carried bonus must move by the same fraction.
+            double outgoing = characterConversionTotals[CharacterConversionGroup(move)];
+            return move.Percent / Math.Max(100, outgoing) * LeftBeforeElemental(move);
+        }
+
         double SklCarriedByCharacter(string prefix, string field)
         {
             double total = 0;
@@ -4256,8 +4288,6 @@ namespace Gdc.Gui
             {
                 if (!string.Equals(m.To, field, StringComparison.Ordinal)) continue;
                 if (prefix == "offensiveSlow" && !DotName.ContainsKey(field)) continue;
-                double share = m.Percent / 100.0;
-                if (share > 1) share = 1;
                 // THE SHARE IS THE SAME AS FOR THE DAMAGE ITSELF: the elemental conversion
                 // goes first, and a type's own conversion gets only the REMAINDER after it
                 // (Conversion.ElementalFirst). Without this correction the percentage moves
@@ -4269,7 +4299,7 @@ namespace Gdc.Gui
                 // after the fix the poison stayed +1.4% and the poison dot +1.3% above the
                 // game — while ALL the source lines matched to the unit. The difference sat
                 // exactly here: it carried 75.2% of the skill percentage instead of 62.6%.
-                share *= LeftBeforeElemental(m);
+                double share = CharacterConversionShare(m);
                 // THE SKILL'S CONVERSION FIRES FIRST (MECHANICS 19), so the character gets
                 // only the REMAINDER of its source. Without this correction the percentage
                 // is counted twice: on `_Jien`'s Ring of Steel the Ring of Frost transmuter
