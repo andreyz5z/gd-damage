@@ -72,8 +72,12 @@ namespace Gdc.Gui
         {
             long lo, hi;
             if (!PairBounds(recMin, recMax, out lo, out hi)) return rolledMin;
-            return rolledMin + lo + word % (hi - lo + 1);
+            return rolledMin + PairWidth(lo + word % (hi - lo + 1));
         }
+
+        // A nonzero width can roll zero, but snaps back to one. Reaver's Hunger
+        // (record 9–10) confirms this on two seeds with different rolled minima.
+        internal static long PairWidth(long width) { return Math.Max(1L, width); }
 
         // Pair-width display bounds use the same ±20% rule and minimum distance of one.
         public static bool PairBounds(double recMin, double recMax, out long lo, out long hi)
@@ -96,7 +100,21 @@ namespace Gdc.Gui
             long lo, hi;
             if (!PairBounds(recMin, recMax, out lo, out hi)) return rolledMax == rolledMin;
             long d = rolledMax - rolledMin;
-            return d >= lo && d <= hi;
+            return d >= PairWidth(lo) && d <= PairWidth(hi);
+        }
+
+        internal static bool IsFractionalFreeze(string field, double value)
+        { return field == "retaliationFreezeMin" && value != Math.Truncate(value); }
+
+        // Shard of Asterkarn: the 2.5-second record draws before the resistances and shows 3.5 s.
+        internal static int FreezeSpread(double value, int jitter)
+        { return jitter == 0 ? 0 : Math.Max(1, (int)(value * jitter / 100)); }
+
+        internal static double FractionalFreeze(double value, int jitter, long word)
+        {
+            int spread = FreezeSpread(value, jitter);
+            double rolled = value - spread + word % (2 * spread + 1);
+            return rolled < 1 ? value : rolled;
         }
 
         // ==================== CONVERSION: SEPARATE RULES ====================
@@ -168,6 +186,7 @@ namespace Gdc.Gui
         {
             // Conversion uses its own rule and has no item multiplier.
             if (IsConversion(field)) return ConvValue(value, ItemViewFactory.RollJitter, word);
+            if (IsFractionalFreeze(field, value)) return (long)FractionalFreeze(value, ItemViewFactory.RollJitter, word);
             long lo, hi;
             if (!Bounds(field, value, 0, out lo, out hi)) return (long)value;
             double sign = value < 0 ? -1 : 1;
@@ -188,6 +207,7 @@ namespace Gdc.Gui
             // Conversion has separate bounds and display logic. Jitter comes from the
             // same record as the field; callers use 20% for the base by default.
             if (IsConversion(field)) return ConvValue(value, ItemViewFactory.RollJitter, word);
+            if (IsFractionalFreeze(field, value)) return (long)FractionalFreeze(value, ItemViewFactory.RollJitter, word);
             long lo, hi;
             if (!Bounds(field, value, scale, out lo, out hi)) return (long)value;
             double sign = value < 0 ? -1 : 1;
@@ -201,6 +221,7 @@ namespace Gdc.Gui
         public static double ValueExact(string field, double value, int scale, long word)
         {
             if (IsConversion(field)) return ConvExact(value, ItemViewFactory.RollJitter, word);
+            if (IsFractionalFreeze(field, value)) return FractionalFreeze(value, ItemViewFactory.RollJitter, word);
             long lo, hi;
             if (!Bounds(field, value, scale, out lo, out hi)) return value;
             double sign = value < 0 ? -1 : 1;

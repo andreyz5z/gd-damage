@@ -343,7 +343,7 @@ namespace Gdc.Gui
             // while retaliation freeze, fear, slow and retaliation poison over time are
             // separate fields, and until 17 August nobody printed them. The edit-window check
             // found them once it was widened to every item in the saves.
-            t.Add(Flat("retaliationFreeze", "RetaliationFreeze", Lang.T("item.stat.retaliationFreeze")));
+            t.Add(Seconds("retaliationFreeze", Lang.T("item.stat.retaliationFreeze")));
             t.Add(Flat("retaliationConfusion", "RetaliationConfusion", Lang.T("item.stat.retaliationConfusion")));
             // Retaliation lightning over time — the same shape as retaliation poison below;
             // `--saidtest` found it on the Mythical Divinesteel Shoulderguard.
@@ -1680,7 +1680,7 @@ namespace Gdc.Gui
             {
                 // On this line we DO show the bracket — the game shows it too.
                 rolls = true; rollScale = 0;
-                rolled = ItemOrder.RollAll(r, seed, 0);
+                rolled = ItemOrder.RollAllDisplayed(r, seed, 0);
                 rolledDoubt = new HashSet<string>(ItemOrder.Doubts(r), StringComparer.Ordinal);
             }
             AppendStats(game, r, t, 1);
@@ -1726,7 +1726,7 @@ namespace Gdc.Gui
             lines.Add(new TipLine(Word(game, "tagPetBonusNameAllPets", Lang.T("item.petBonusAll")), TipKind.Section));
 
             int keepJitter = RollJitter, keepScale = rollScale;
-            Dictionary<string, long> keepRolled = rolled;
+            Dictionary<string, double> keepRolled = rolled;
             HashSet<string> keepDoubt = rolledDoubt;
             bool keepRolls = rolls;
             rolls = true;
@@ -1742,7 +1742,7 @@ namespace Gdc.Gui
                 // The pets' stream is a separate lane of the search plan, numbered in the same
                 // order (SeedSearch.Build): base, prefix, suffix.
                 linePart = SeedSearch.PetPart + i;
-                rolled = ItemOrder.RollAll(pets[i], item.Seed, 0, owners[i]);
+                rolled = ItemOrder.RollAllDisplayed(pets[i], item.Seed, 0, owners[i]);
                 rolledDoubt = new HashSet<string>(ItemOrder.Doubts(pets[i]), StringComparer.Ordinal);
                 AppendStats(game, pets[i], lines, 1);
             }
@@ -1796,12 +1796,12 @@ namespace Gdc.Gui
             if (rec == null) return lines;
             bool keepRolls = rolls;
             int keepScale = rollScale;
-            Dictionary<string, long> keepRolled = rolled;
+            Dictionary<string, double> keepRolled = rolled;
             HashSet<string> keepDoubt = rolledDoubt;
             int keepJitter = RollJitter;
             rolls = true; rollScale = 0;
             RollJitter = JitterOf(rec);
-            rolled = ItemOrder.RollAll(rec, seed, 0);
+            rolled = ItemOrder.RollAllDisplayed(rec, seed, 0);
             rolledDoubt = new HashSet<string>(ItemOrder.Doubts(rec), StringComparer.Ordinal);
             try
             {
@@ -1822,7 +1822,7 @@ namespace Gdc.Gui
             if (rec == null) return lines;
             bool keepRolls = rolls;
             int keepScale = rollScale;
-            Dictionary<string, long> keepRolled = rolled;
+            Dictionary<string, double> keepRolled = rolled;
             rolls = false; rolled = null; rollScale = 0;
             try
             {
@@ -2138,7 +2138,7 @@ namespace Gdc.Gui
         [ThreadStatic] public static Func<string, double> SkillDamageScale;
         // The computed rolled numbers of this part of the item: field → what its stream gave.
         // Empty when there is nothing to compute (a catalog entry with no seed, a set, a skill).
-        [ThreadStatic] static Dictionary<string, long> rolled;
+        [ThreadStatic] static Dictionary<string, double> rolled;
         // On a part with ONE rolled field the traversal order does not enter the answer, and the
         // number is always exact. On the rest it depends on the order (ItemOrder.cs).
         [ThreadStatic] static bool rolledExact;
@@ -2414,6 +2414,13 @@ namespace Gdc.Gui
             // when round(v × jitter/100) = 0, and then `ItemOrder.Fields` lets such a field into
             // no stream — as with every other field.
             if (ItemRoll.IsConversion(field)) return ItemRoll.ConvBounds(value, jitter, out lo, out hi);
+            if (ItemRoll.IsFractionalFreeze(field, value))
+            {
+                int spread = ItemRoll.FreezeSpread(value, jitter);
+                lo = value - spread < 1 ? value : value - spread;
+                hi = value + spread;
+                return true;
+            }
             // THE RULE IS ONE FOR EVERY FIELD and is always taken from the record's number: ±20%
             // in whole numbers, ceil at the bottom and floor at the top. attributeScalePercent
             // takes no part in the roll itself — it multiplies the ALREADY ROLLED INTEGER, and
@@ -2620,10 +2627,10 @@ namespace Gdc.Gui
         static string RollGot(string field, string pair, bool isRange)
         {
             if (rolled == null) return "";
-            long v;
+            double v;
             if (!rolled.TryGetValue(field, out v)) return "";
             string text = v.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            long hi;
+            double hi;
             if (isRange && pair != null && rolled.TryGetValue(pair, out hi))
                 text += "–" + hi.ToString(System.Globalization.CultureInfo.InvariantCulture);
             return "  " + Lang.T("item.rolledValue", text);
@@ -2644,10 +2651,7 @@ namespace Gdc.Gui
         static bool RolledOf(string field, out double got)
         {
             got = 0;
-            long v;
-            if (rolled == null || field == null || !rolled.TryGetValue(field, out v)) return false;
-            got = v;
-            return true;
+            return rolled != null && field != null && rolled.TryGetValue(field, out got);
         }
 
         static bool DoubtOf(string field)
@@ -2678,12 +2682,12 @@ namespace Gdc.Gui
             // its lines, so it is set here rather than only inside the computation.
             RollJitter = JitterOf(part);
             if (part == null || wholeItem == null) return;
-            Dictionary<string, long> mine = new Dictionary<string, long>(StringComparer.Ordinal);
+            Dictionary<string, double> mine = new Dictionary<string, double>(StringComparer.Ordinal);
             int n = 0;
             foreach (ItemOrder.Rolled r in wholeItem)
             {
                 if (r.Part != which) continue;
-                mine[r.Field] = r.Got; n++;
+                mine[r.Field] = ItemRoll.IsFractionalFreeze(r.Field, r.Value) ? r.Exact : r.Got; n++;
             }
             if (n == 0) return;
             rolled = mine;

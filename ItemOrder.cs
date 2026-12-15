@@ -41,7 +41,7 @@
 // before frostburn, burn before frostburn, frostburn before electrocute and poison, poison
 // before decay.
 //
-// MEASURED — within character*: physique < life < offensive ability < defensive ability <
+// MEASURED — within character*: physique < life < flat offensive ability < flat defensive ability <
 // life regeneration < its percent < constitution < dodge; attack speed after defensive
 // ability and before cast speed; run speed before dodge.
 //
@@ -91,9 +91,14 @@ namespace Gdc.Gui
         static readonly string[] Character = {
             "Strength", "Dexterity", "Intelligence", "Life", "Mana",
             "StrengthModifier", "DexterityModifier", "IntelligenceModifier",
-            "OffensiveAbility", "DefensiveAbility", "HealIncrease", "LifeRegen", "ManaRegen", "Constitution",
+            // Soldier's Zarthuzellan's Codex (seed 188674685) rolls +3% physique before +5% health.
+            "LifeModifier",
+            // Allagast's Robe (seed 1168653354) rolls +54 DA before +3% OA.
+            "OffensiveAbility", "DefensiveAbility", "OffensiveAbilityModifier",
+            "DefensiveAbilityModifier", "HealIncrease", "LifeRegen", "ManaRegen", "Constitution",
             "AttackSpeed", "SpellCastSpeed", "TotalSpeed", "RunSpeed",
-            "DodgePercent", "DeflectProjectile", "EnergyAbsorption", "LightRadius" };
+            // Mythical Phantom-Thread Girdle (seed 634595388) rolls 76% absorption before 7% dodge.
+            "EnergyAbsorption", "DodgePercent", "DeflectProjectile", "LightRadius" };
 
         // The game's damage-type order. The same for resistances and for retaliation.
         // `TotalDamage` (the overall damage percent) comes BEFORE the types — measured both on
@@ -155,9 +160,15 @@ namespace Gdc.Gui
             // armour%(1) 23 → ABSORPTION(2) 14 → pierce(3) 26 → bleeding(4) 22 → its
             // duration(5) 35; with the second seed 21 → 15 → 21 → 25 → 33. The old place (end
             // of the group) gave 20/20/27/18 and 30/22/33/17 — everything wrong but the first.
-            "Protection", "Absorption", "BlockModifier", "BlockAmount", "Physical", "Pierce", "Fire", "Cold", "Lightning",
+            // Mythical War's Rebuke rolls its block chance before its armour bonus.
+            "BlockModifier", "BlockAmount", "Protection", "Absorption", "Physical", "Pierce", "Fire", "Cold", "Lightning",
             "Poison", "Life", "Aether", "Chaos", "Elemental", "Bleeding",
-            "Stun", "Freeze", "Trap", "Petrify", "Sleep", "Disruption",
+            // Duration reductions follow the ordinary resistances. Plagueguard Grips
+            // (seed 3149625651) roll aether and bleeding before poison duration and freeze.
+            "PhysicalDuration", "FireDuration", "ColdDuration", "LightningDuration",
+            "PoisonDuration", "LifeDuration", "AetherDuration", "ChaosDuration", "BleedingDuration",
+            // The Calcified Sash and Arcane Harmony Leggings put disruption before other control resistances.
+            "Disruption", "Stun", "Freeze", "Trap", "Petrify", "Sleep",
             // Life-leech resistance then energy-leech resistance, in that order, and this is a
             // MEASUREMENT rather than alphabet: on an item of `_Amakata` (stash) both record
             // fields are 100, while the game prints 100% life leech and 80% energy leech. The
@@ -245,7 +256,7 @@ namespace Gdc.Gui
         // gives the game's numbers: damage reduction first. The old order gave 20 and 13 —
         // both wrong.
         static readonly string[] Tail = {
-            "LifeLeech", "TotalDamageReduction", "TotalResistanceReduction",
+            "LifeLeech", "TotalDamageReduction", "TotalResistanceReduction", "PhysicalResistanceReduction",
             "TotalSpeed", "AttackSpeed", "RunSpeed", "Offense", "Defense", "Confusion",
             // Reduced target defensive ability is a DEBUFF too, not damage, and its place is
             // the same as confusion's: the tail of the group. Measured 15 August on an item of
@@ -310,7 +321,7 @@ namespace Gdc.Gui
         // long discussion at energy cost below.
         static bool artifact;
 
-        static int Group(string f)
+        static int Group(string f, int part = 0)
         {
             // CONVERSION COMES AFTER `defensive*` AND BEFORE `skill*`, as a group of its own.
             //
@@ -330,6 +341,9 @@ namespace Gdc.Gui
             // `--ordertest` drops from 695/81 to 693/80.
             if (f.StartsWith("conversionPercentage", StringComparison.Ordinal)) return 6;
             if (f.StartsWith("character", StringComparison.Ordinal)) return 0;
+            // Affix cooldown and energy cost roll after character stats. On both
+            // Chronomancer's shields the energy-cost roll also precedes damage.
+            if (EarlyAffixSkill(f, part)) return 1;
             // ENERGY COST SITS IN TWO DIFFERENT PLACES, AND THAT IS MEASURED, NOT GUESSED.
             //
             // ON RELICS (`Class = ItemArtifact`) it comes RIGHT AFTER the attributes. Measured
@@ -358,9 +372,7 @@ namespace Gdc.Gui
             // relic falls apart (fire 181 against 200). With rank 1 it is the other way round.
             // One rank cannot satisfy both measurements.
             //
-            // The skill cooldown (`skillCooldownReduction`) meanwhile always comes last — that
-            // is measured too, and more than once. Two different fields with a common name stem
-            // and different places.
+            // The base item's skill cooldown stays in the final skill group.
             if (f == "skillManaCostReduction" || f == "skillManaCostReductionModifier")
                 return artifact ? 1 : 7;
             // Crit damage no longer has a group of its own — it lives inside offensive, between
@@ -371,6 +383,12 @@ namespace Gdc.Gui
             // 6 is taken by the conversion, see above; the tail (`skill*` and anything
             // unknown) is 7.
             return 7;
+        }
+
+        static bool EarlyAffixSkill(string field, int part)
+        {
+            return (part == 1 || part == 2) &&
+                   (field == "skillCooldownReduction" || field == "skillManaCostReduction");
         }
 
         // The place inside the whole `offensive` group and inside retaliation, in blocks: flat
@@ -512,11 +530,13 @@ namespace Gdc.Gui
         // last line — `string.CompareOrdinal` — is a pure guess from the name. That is what gets
         // flagged: it shows which numbers in a tooltip can be trusted and which cannot yet.
         // See Doubts below.
-        static int Compare(string a, string b, bool withDuration, out bool guessed)
+        static int Compare(string a, string b, bool withDuration, out bool guessed, int aPart = 0, int bPart = 0)
             {
                 guessed = false;
-                int ga = Group(a), gb = Group(b);
+                int ga = Group(a, aPart), gb = Group(b, bPart);
                 if (ga != gb) return ga - gb;
+                if (ga == 1 && aPart != bPart && EarlyAffixSkill(a, aPart) && EarlyAffixSkill(b, bPart))
+                    return aPart - bPart;
                 int wa = Within(a, ga), wb = Within(b, gb);
                 if (wa != wb) return wa - wb;
                 // AN ATTRIBUTE'S "MAX" COMES AFTER THE ATTRIBUTE ITSELF, not before it. The
@@ -591,9 +611,7 @@ namespace Gdc.Gui
                 // A dot's duration comes RIGHT AFTER the dot itself, not as a separate group:
                 // on one off-hand fire(1) → burn(2) → burn duration(3), on a medal
                 // bleeding(3) → its duration(4). The alphabet would give the opposite.
-                // The same on defence: on one pair of legs the reduced electrocute duration
-                // settled AFTER the resistances — run(1), physical(2), bleeding(3),
-                // duration(4). One rule for both groups.
+                // The defence table puts ordinary resistances ahead of duration reductions.
                 bool da = a.IndexOf("Duration", StringComparison.Ordinal) >= 0;
                 bool db = b.IndexOf("Duration", StringComparison.Ordinal) >= 0;
                 if (da != db) return withDuration ? (da ? 1 : -1) : 0;
@@ -685,7 +703,7 @@ namespace Gdc.Gui
                 }
                 if (i + 1 >= all.Count) continue;
                 bool g;
-                Compare(all[i].Field, all[i + 1].Field, true, out g);
+                Compare(all[i].Field, all[i + 1].Field, true, out g, all[i].Part, all[i + 1].Part);
                 // The alphabet between TWO DIFFERENT fields is a guess. The same field coming
                 // from different parts of the item does not get here: their order is measured
                 // (the base is last for `character*`, first for the rest).
@@ -718,7 +736,7 @@ namespace Gdc.Gui
             for (int i = 0; i < all.Count; i++)
             {
                 string other = all[i].Field;
-                if (i == at || !SameGroup(other, field)) continue;
+                if (i == at || Group(other, all[i].Part) != Group(field, all[at].Part)) continue;
                 // Life-Ender confirms the current-life roll before the item damage percentages.
                 // Its position among other flat offensive rolls is still unmeasured.
                 if (field == "offensivePercentCurrentLifeMin" && Within(other, 3) >= 299) continue;
@@ -907,7 +925,7 @@ namespace Gdc.Gui
                 // 10-14 against our 11-14. It contradicted the old rules; it does not
                 // contradict this one.
                 if (a.Part != b.Part && SamePair(a.Field, b.Field)) return a.Part - b.Part;
-                int c = Compare(a.Field, b.Field, false);
+                int c = Compare(a.Field, b.Field, false, out _, a.Part, b.Part);
                 if (c != 0) return c;
                 // THE SAME FIELD FROM DIFFERENT PARTS. The order here depends on the GROUP, and
                 // this is no guess but the only reading explaining both items:
@@ -961,6 +979,7 @@ namespace Gdc.Gui
                     all[i].Raw = ItemRoll.Raw(all[i].Field, all[i].Value, words[i]);
                     all[i].Got = ItemRoll.Value(all[i].Field, all[i].Value, scale, words[i]);
                     all[i].Exact = ExactRolls.ExactScale || ItemRoll.IsConversion(all[i].Field)
+                                 || ItemRoll.IsFractionalFreeze(all[i].Field, all[i].Value)
                                  ? ItemRoll.ValueExact(all[i].Field, all[i].Value, scale, words[i])
                                  : all[i].Got;
                 }
@@ -1125,6 +1144,14 @@ namespace Gdc.Gui
         public static Dictionary<string, long> RollAll(DbRecord rec, uint seed, int scale, int jitter)
         {
             Dictionary<string, long> got = new Dictionary<string, long>(StringComparer.Ordinal);
+            foreach (KeyValuePair<string, double> roll in RollAllDisplayed(rec, seed, scale, jitter))
+                got[roll.Key] = (long)roll.Value;
+            return got;
+        }
+
+        internal static Dictionary<string, double> RollAllDisplayed(DbRecord rec, uint seed, int scale, int jitter = -1)
+        {
+            Dictionary<string, double> got = new Dictionary<string, double>(StringComparer.Ordinal);
             if (rec == null) return got;
             // The spread is taken from THE SAME record as the fields: 20% on a base, its own
             // `lootRandomizerJitter` on an affix. Set for the duration of the arithmetic and
@@ -1141,9 +1168,11 @@ namespace Gdc.Gui
                 // the gap, not the high end itself (ItemRoll.PairMax).
                 string min = f.EndsWith("Max", StringComparison.Ordinal)
                              ? f.Substring(0, f.Length - 3) + "Min" : null;
-                long lower;
+                double lower;
                 if (min != null && got.TryGetValue(min, out lower))
-                    got[f] = ItemRoll.PairMax(Num(rec, min), v, lower, word);
+                    got[f] = ItemRoll.PairMax(Num(rec, min), v, (long)lower, word);
+                else if (ItemRoll.IsFractionalFreeze(f, v))
+                    got[f] = ItemRoll.ValueExact(f, v, scale, word);
                 else
                     got[f] = ItemRoll.Value(f, v, scale, word);
             }

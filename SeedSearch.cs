@@ -521,30 +521,28 @@ namespace Gdc.Gui
                 long size = phi - plo + 1;
                 c.Size = size;
                 c.Ok = new bool[size];
-                // A fixed lower endpoint gives one valid residue.
                 long wantLow = long.MinValue;
                 foreach (Want other in wants)
                     if (other.Part == w.Part && other.Field == low.Field) wantLow = other.Value;
+                List<long> lowers = wantLow != long.MinValue
+                    ? new List<long> { wantLow }
+                    : Reachable(low, plan.Lanes[lane].Scale);
                 int good = 0;
-                if (wantLow != long.MinValue)
+                foreach (long m in lowers)
                 {
-                    long r = w.Value - wantLow - plo;
-                    if (r < 0 || r >= size) return null;
-                    c.Ok[r] = true; good = 1;
-                }
-                else
-                {
-                    // With an unconstrained lower endpoint, accept any residue that
-                    // can combine with a reachable lower value to produce the target.
-                    foreach (long m in Reachable(low, plan.Lanes[lane].Scale))
+                    long width = w.Value - m;
+                    if (width < ItemRoll.PairWidth(plo) || width > ItemRoll.PairWidth(phi)) continue;
+                    long r = width - plo;
+                    if (!c.Ok[r]) { c.Ok[r] = true; good++; }
+                    if (plo == 0 && width == ItemRoll.PairWidth(0) && !c.Ok[0])
                     {
-                        long r = w.Value - m - plo;
-                        if (r >= 0 && r < size && !c.Ok[r]) { c.Ok[r] = true; good++; }
+                        c.Ok[0] = true;
+                        good++;
                     }
-                    if (good == 0) return null;
                 }
+                if (good == 0) return null;
                 c.Chance = (double)good / size;
-                c.Range = "width [" + plo + ".." + phi + "]";
+                c.Range = "width [" + ItemRoll.PairWidth(plo) + ".." + ItemRoll.PairWidth(phi) + "]";
                 return c;
             }
 
@@ -687,7 +685,7 @@ namespace Gdc.Gui
                     List<long> mins = Reachable(low, scale);
                     long a = long.MaxValue, b = long.MinValue;
                     foreach (long m in mins) { if (m < a) a = m; if (m > b) b = m; }
-                    lo = a + plo; hi = b + phi;
+                    lo = a + ItemRoll.PairWidth(plo); hi = b + ItemRoll.PairWidth(phi);
                     return true;
                 }
                 long l2, h2;
